@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Civic-Resolve - Your platform for reporting and tracking civic issues in your community">
+  <title>Civic-Resolve | Community Issue Reporting Platform</title>
+  <meta name="google-site-verification" content="jiqzEwHQ7yMwbQV_eeLXB_jntYTi1JVaDUg_exog4MU" />
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+</head>
+<body>
+  <!-- Navigation Header -->
+  <header class="nav-header">
+    <nav class="nav-container" role="navigation" aria-label="Main navigation">
+      <div class="nav-brand">
+        <div class="nav-brand-icon" aria-hidden="true">CR</div>
+        <a href="index.html" class="nav-brand-text">Civic-Resolve</a>
+      </div>
+      
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      
+      <ul class="nav-menu">
+        <li class="nav-menu-item"><a href="index.html" class="nav-link active">Home</a></li>
+        <li class="nav-menu-item"><a href="report.html" class="nav-link">Report Issue</a></li>
+        <li class="nav-menu-item"><a href="map.html" class="nav-link">Issue Map</a></li>
+        <li class="nav-menu-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li class="nav-menu-item"><a href="authority.html" class="nav-link">Authority Portal</a></li>
+      </ul>
+    </nav>
+    
+    <!-- Mobile Navigation -->
+    <div class="nav-mobile" aria-label="Mobile navigation">
+      <ul class="nav-menu">
+        <li class="nav-menu-item"><a href="index.html" class="nav-link active">Home</a></li>
+        <li class="nav-menu-item"><a href="report.html" class="nav-link">Report Issue</a></li>
+        <li class="nav-menu-item"><a href="map.html" class="nav-link">Issue Map</a></li>
+        <li class="nav-menu-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li class="nav-menu-item"><a href="authority.html" class="nav-link">Authority Portal</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" data-parallax-bg>
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span class="hero-title-line" data-hero-text>Report civic issues.</span>
+        <span class="hero-title-line" data-hero-text>Track resolution.</span>
+        <span class="hero-title-line hero-title-accent" data-hero-text>Build trust.</span>
+      </h1>
+      <p class="hero-subtitle" data-hero-text>
+        A unified civic grievance and resolution platform connecting citizens with local government 
+        for transparent, accountable, and efficient public service delivery.
+      </p>
+      <div class="hero-cta" data-hero-text>
+        <a href="report.html" class="btn btn-primary btn-lg">Report an Issue</a>
+        <a href="dashboard.html" class="btn btn-outline btn-lg">View Public Issues</a>
+      </div>
+    </div>
+    <div class="hero-scroll-indicator" aria-hidden="true">
+      <span class="scroll-arrow"></span>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Three Pillars Section -->
+    <section class="section pillars-section">
+      <div class="container">
+        <div class="section-header" data-scroll-reveal>
+          <h2 class="section-title">Our Core Pillars</h2>
+          <p class="section-subtitle">Three integrated approaches to strengthen civic engagement and public accountability</p>
+        </div>
+        
+        <div class="pillars-grid">
+          <article class="pillar-card" data-scroll-reveal data-delay="0">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <h3 class="pillar-title">Grievance Redressal</h3>
+            <p class="pillar-description">
+              A streamlined mechanism for citizens to report civic issues, track their status, 
+              and receive timely resolutions from responsible authorities.
+            </p>
+            <ul class="pillar-features">
+              <li>Multi-channel complaint submission</li>
+              <li>Real-time status tracking</li>
+              <li>Escalation protocols</li>
+            </ul>
+          </article>
+          
+          <article class="pillar-card pillar-card-featured" data-scroll-reveal data-delay="0.1">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
+              </svg>
+            </div>
+            <h3 class="pillar-title">Dispute Resolution</h3>
+            <p class="pillar-description">
+              Online Dispute Resolution (ODR) framework enabling fair, accessible, and 
+              cost-effective resolution of civic conflicts between stakeholders.
+            </p>
+            <ul class="pillar-features">
+              <li>Neutral mediation services</li>
+              <li>Secure digital proceedings</li>
+              <li>Binding arbitration options</li>
+            </ul>
+          </article>
+          
+          <article class="pillar-card" data-scroll-reveal data-delay="0.2">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+            </div>
+            <h3 class="pillar-title">Participatory Governance</h3>
+            <p class="pillar-description">
+              Empowering citizens to actively participate in local decision-making through 
+              public consultations, feedback mechanisms, and community engagement.
+            </p>
+            <ul class="pillar-features">
+              <li>Public policy consultations</li>
+              <li>Community voting features</li>
+              <li>Transparency dashboards</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section timeline-section">
+      <div class="container">
+        <div class="section-header" data-scroll-reveal>
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-subtitle">A simple, transparent process from issue reporting to resolution</p>
+        </div>
+        
+        <div class="timeline">
+          <div class="timeline-track" aria-hidden="true">
+            <div class="timeline-progress"></div>
+          </div>
+          
+          <div class="timeline-steps">
+            <div class="timeline-step" data-scroll-reveal data-delay="0">
+              <div class="timeline-step-marker">
+                <span class="step-number">1</span>
+              </div>
+              <div class="timeline-step-content">
+                <h3 class="timeline-step-title">Submit</h3>
+                <p class="timeline-step-description">
+                  Report your civic issue with details, location, and supporting photos through our easy-to-use form.
+                </p>
+              </div>
+            </div>
+            
+            <div class="timeline-step" data-scroll-reveal data-delay="0.15">
+              <div class="timeline-step-marker">
+                <span class="step-number">2</span>
+              </div>
+              <div class="timeline-step-content">
+                <h3 class="timeline-step-title">Track</h3>
+                <p class="timeline-step-description">
+                  Monitor your issue's progress in real-time as it moves through review, assignment, and resolution stages.
+                </p>
+              </div>
+            </div>
+            
+            <div class="timeline-step" data-scroll-reveal data-delay="0.3">
+              <div class="timeline-step-marker">
+                <span class="step-number">3</span>
+              </div>
+              <div class="timeline-step-content">
+                <h3 class="timeline-step-title">Resolve</h3>
+                <p class="timeline-step-description">
+                  Receive updates as authorities work on your issue and get notified when it's successfully resolved.
+                </p>
+              </div>
+            </div>
+            
+            <div class="timeline-step" data-scroll-reveal data-delay="0.45">
+              <div class="timeline-step-marker">
+                <span class="step-number">4</span>
+              </div>
+              <div class="timeline-step-content">
+                <h3 class="timeline-step-title">Feedback</h3>
+                <p class="timeline-step-description">
+                  Rate the resolution quality and provide feedback to help improve civic services for everyone.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="section stats-section" data-parallax-bg>
+      <div class="container">
+        <div class="stats-grid" data-scroll-reveal>
+          <div class="stat-item">
+            <span class="stat-number" data-count="2500">0</span>
+            <span class="stat-label">Issues Resolved</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">48<span class="stat-unit">hrs</span></span>
+            <span class="stat-label">Avg. Response Time</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">94<span class="stat-unit">%</span></span>
+            <span class="stat-label">Citizen Satisfaction</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" data-count="15">0</span>
+            <span class="stat-label">Departments Connected</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section cta-section" data-scroll-reveal>
+      <div class="container">
+        <div class="cta-content">
+          <h2 class="cta-title">Ready to Make a Difference?</h2>
+          <p class="cta-description">
+            Join thousands of citizens who are actively improving their communities through civic engagement.
+          </p>
+          <div class="cta-buttons">
+            <a href="report.html" class="btn btn-primary btn-lg">Report an Issue</a>
+            <a href="dashboard.html" class="btn btn-secondary btn-lg">View Public Issues</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>About Civic-Resolve</h4>
+          <p>Civic-Resolve is a community-driven platform designed to bridge the gap between citizens and local government, enabling efficient reporting and resolution of civic issues.</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="report.html">Report Issue</a></li>
+            <li><a href="map.html">Issue Map</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">Contact Support</a></li>
+            <li><a href="#">API Documentation</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <ul>
+            <li>Email: support@civic-resolve.gov</li>
+            <li>Phone: (555) 123-4567</li>
+            <li>Hours: Mon-Fri, 8AM-5PM</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-legal">
+        <p class="footer-legal-text">
+          This platform is provided as a public service. All reports are subject to review and verification by authorized personnel. 
+          Personal information is handled in accordance with applicable privacy laws and regulations. 
+          By using this service, you agree to the Terms of Service and Privacy Policy.
+        </p>
+        <p class="footer-legal-text">
+          Civic-Resolve is committed to accessibility. If you require accommodations, please contact our accessibility coordinator.
+        </p>
+        <p class="footer-copyright">
+          &copy; 2024 Civic-Resolve. All rights reserved. An official government service.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/statusUtils.js"></script>
+  <script src="js/supabase-config-loader.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create an account on Civic-Resolve to report and track civic issues">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Create Account | Civic-Resolve</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body class="auth-page">
+  
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <a href="index.html" class="auth-brand">
+          <div class="auth-brand-icon">CR</div>
+          <span class="auth-brand-text">Civic-Resolve</span>
+        </a>
+        <h1 class="auth-title">Create Account</h1>
+        <p class="auth-subtitle">Join your community in improving civic services</p>
+      </div>
+
+      <form id="signup-form" class="auth-form" method="post" action="#" novalidate>
+        <div class="form-group">
+          <label for="name" class="form-label">Full Name</label>
+          <input 
+            type="text" 
+            id="name" 
+            name="name" 
+            class="form-input" 
+            placeholder="Enter your full name"
+            required
+            autocomplete="name"
+            data-testid="input-name"
+          >
+          <span class="form-error" id="name-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            class="form-input" 
+            placeholder="you@example.com"
+            required
+            autocomplete="email"
+            data-testid="input-email"
+          >
+          <span class="form-error" id="email-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="password-input-wrapper">
+            <input 
+              type="password" 
+              id="password" 
+              name="password" 
+              class="form-input" 
+              placeholder="Create a strong password"
+              required
+              autocomplete="new-password"
+              minlength="8"
+              data-testid="input-password"
+            >
+            <button type="button" class="password-toggle" aria-label="Toggle password visibility" data-testid="button-toggle-password">
+              <svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <span class="form-hint">Must be at least 8 characters</span>
+          <span class="form-error" id="password-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="role" class="form-label">Account Type</label>
+          <div class="role-selector">
+            <label class="role-option">
+              <input type="radio" name="role" value="citizen" checked data-testid="radio-citizen">
+              <div class="role-card">
+                <div class="role-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <div class="role-info">
+                  <span class="role-title">Citizen</span>
+                  <span class="role-desc">Report and track issues in your area</span>
+                </div>
+              </div>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="authority" data-testid="radio-authority">
+              <div class="role-card">
+                <div class="role-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                  </svg>
+                </div>
+                <div class="role-info">
+                  <span class="role-title">Authority</span>
+                  <span class="role-desc">Manage and resolve reported issues</span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="terms" name="terms" required data-testid="checkbox-terms">
+            <span class="checkbox-text">I agree to the <a href="#" class="form-link">Terms of Service</a> and <a href="#" class="form-link">Privacy Policy</a></span>
+          </label>
+          <span class="form-error" id="terms-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" data-testid="button-signup">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-loading" style="display:none">
+            <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+      </form>
+
+      <div class="auth-divider">
+        <span>or</span>
+      </div>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a href="login.html" class="auth-link" data-testid="link-signin">Sign in</a></p>
+      </div>
+    </div>
+
+    <div class="auth-info">
+      <p>This is a secure government portal. Your information is protected.</p>
+    </div>
+  </div>
+
+  <script src="js/statusUtils.js"></script>
+  <script src="js/supabase-config-loader.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

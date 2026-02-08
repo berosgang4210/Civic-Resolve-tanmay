@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Track your reported civic issues and their resolution status">
+  <title>My Dashboard | Civic-Resolve</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+</head>
+<body style="visibility: hidden;">
+  <!-- Navigation Header -->
+  <header class="nav-header">
+    <nav class="nav-container" role="navigation" aria-label="Main navigation">
+      <div class="nav-brand">
+        <div class="nav-brand-icon" aria-hidden="true">CR</div>
+        <a href="index.html" class="nav-brand-text">Civic-Resolve</a>
+      </div>
+      
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      
+      <ul class="nav-menu">
+        <li class="nav-menu-item"><a href="index.html" class="nav-link">Home</a></li>
+        <li class="nav-menu-item"><a href="report.html" class="nav-link">Report Issue</a></li>
+        <li class="nav-menu-item"><a href="map.html" class="nav-link">Issue Map</a></li>
+        <li class="nav-menu-item"><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+        <li class="nav-menu-item"><a href="authority.html" class="nav-link">Authority Portal</a></li>
+      </ul>
+    </nav>
+    
+    <!-- Mobile Navigation -->
+    <div class="nav-mobile" aria-label="Mobile navigation">
+      <ul class="nav-menu">
+        <li class="nav-menu-item"><a href="index.html" class="nav-link">Home</a></li>
+        <li class="nav-menu-item"><a href="report.html" class="nav-link">Report Issue</a></li>
+        <li class="nav-menu-item"><a href="map.html" class="nav-link">Issue Map</a></li>
+        <li class="nav-menu-item"><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+        <li class="nav-menu-item"><a href="authority.html" class="nav-link">Authority Portal</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <div class="page-header-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+        <span aria-current="page">Dashboard</span>
+      </nav>
+      <h1 class="page-title">My Dashboard</h1>
+      <p class="page-subtitle">Track your reported issues and their resolution progress</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content dashboard-page">
+    <div class="container">
+      
+      <!-- Summary Cards -->
+      <section class="dashboard-summary" data-scroll-reveal>
+        <div class="summary-grid">
+          <div class="summary-card" data-testid="card-total-complaints">
+            <div class="summary-icon icon-total">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+            </div>
+            <div class="summary-content">
+              <span class="summary-value" data-count="12">0</span>
+              <span class="summary-label">Total Complaints</span>
+            </div>
+          </div>
+          
+          <div class="summary-card" data-testid="card-resolved-rate">
+            <div class="summary-icon icon-resolved">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div class="summary-content">
+              <span class="summary-value"><span data-count="75">0</span>%</span>
+              <span class="summary-label">Resolved Rate</span>
+            </div>
+            <div class="summary-progress">
+              <div class="progress-bar" style="--progress: 75%"></div>
+            </div>
+          </div>
+          
+          <div class="summary-card" data-testid="card-avg-resolution">
+            <div class="summary-icon icon-time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+              </svg>
+            </div>
+            <div class="summary-content">
+              <span class="summary-value"><span data-count="4">0</span>.2 days</span>
+              <span class="summary-label">Avg. Resolution Time</span>
+            </div>
+          </div>
+          
+          <div class="summary-card" data-testid="card-pending">
+            <div class="summary-icon icon-pending">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div class="summary-content">
+              <span class="summary-value" data-count="3">0</span>
+              <span class="summary-label">Pending Issues</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Complaints List -->
+      <section class="dashboard-section" data-scroll-reveal>
+        <div class="section-header-row">
+          <h2 class="section-title-sm">My Complaints</h2>
+          <div class="section-filters">
+            <select class="filter-select-sm" id="complaint-filter" data-testid="select-filter">
+              <option value="all">All Status</option>
+              <option value="open">Open</option>
+              <option value="progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="complaints-list" id="complaints-list">
+          <!-- Complaint cards will be inserted by JS -->
+        </div>
+      </section>
+
+      <!-- Selected Complaint Detail -->
+      <section class="dashboard-section complaint-detail-section" id="complaint-detail" data-scroll-reveal hidden>
+        <div class="detail-panel">
+          <div class="detail-panel-header">
+            <div class="detail-panel-title">
+              <h3 id="selected-title">Issue Title</h3>
+              <span class="detail-id" id="selected-id">CR-2024-00000</span>
+            </div>
+            <button class="btn-close-panel" id="close-detail" aria-label="Close details">&times;</button>
+          </div>
+          
+          <!-- Lifecycle Tracker -->
+          <div class="lifecycle-tracker">
+            <h4>Issue Lifecycle</h4>
+            <div class="lifecycle-steps" id="lifecycle-steps">
+              <div class="lifecycle-step completed" data-step="submitted">
+                <div class="lifecycle-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 12l2 2 4-4"/>
+                  </svg>
+                </div>
+                <span class="lifecycle-label">Submitted</span>
+                <span class="lifecycle-date">Jan 15, 2024</span>
+              </div>
+              <div class="lifecycle-connector completed"></div>
+              <div class="lifecycle-step completed" data-step="acknowledged">
+                <div class="lifecycle-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 12l2 2 4-4"/>
+                  </svg>
+                </div>
+                <span class="lifecycle-label">Acknowledged</span>
+                <span class="lifecycle-date">Jan 16, 2024</span>
+              </div>
+              <div class="lifecycle-connector active"></div>
+              <div class="lifecycle-step active" data-step="progress">
+                <div class="lifecycle-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </div>
+                <span class="lifecycle-label">In Progress</span>
+                <span class="lifecycle-date">Jan 17, 2024</span>
+              </div>
+              <div class="lifecycle-connector"></div>
+              <div class="lifecycle-step" data-step="resolved">
+                <div class="lifecycle-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                  </svg>
+                </div>
+                <span class="lifecycle-label">Resolved</span>
+                <span class="lifecycle-date">--</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- SLA Indicator -->
+          <div class="sla-indicator" id="sla-indicator">
+            <div class="sla-header">
+              <span class="sla-title">SLA Status</span>
+              <span class="sla-badge sla-on-track" id="sla-badge">On Track</span>
+            </div>
+            <div class="sla-progress">
+              <div class="sla-bar">
+                <div class="sla-fill" id="sla-fill" style="width: 60%"></div>
+              </div>
+              <div class="sla-info">
+                <span id="sla-elapsed">3 of 5 days</span>
+                <span id="sla-remaining">2 days remaining</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Issue Description -->
+          <div class="detail-description">
+            <h4>Description</h4>
+            <p id="selected-description">Issue description will appear here...</p>
+          </div>
+          
+          <!-- After Resolution Section (shown only for resolved) -->
+          <div class="resolution-section" id="resolution-section" hidden>
+            <h4>Resolution Details</h4>
+            <div class="resolution-content">
+              <div class="resolution-image-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="M21 15l-5-5L5 21"/>
+                </svg>
+                <span>After-Resolution Photo</span>
+                <span class="placeholder-note">Photo uploaded by authority</span>
+              </div>
+              <div class="resolution-notes">
+                <span class="resolution-label">Resolution Note:</span>
+                <p id="resolution-note">The issue has been addressed. Pothole filled with asphalt and road surface leveled.</p>
+              </div>
+            </div>
+            
+            <!-- Satisfaction Rating -->
+            <div class="satisfaction-rating">
+              <h4>Rate Your Experience</h4>
+              <p class="rating-prompt">How satisfied are you with the resolution?</p>
+              <div class="star-rating" id="star-rating">
+                <button class="star-btn" data-rating="1" aria-label="1 star" data-testid="button-star-1">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </button>
+                <button class="star-btn" data-rating="2" aria-label="2 stars" data-testid="button-star-2">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </button>
+                <button class="star-btn" data-rating="3" aria-label="3 stars" data-testid="button-star-3">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </button>
+                <button class="star-btn" data-rating="4" aria-label="4 stars" data-testid="button-star-4">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </button>
+                <button class="star-btn" data-rating="5" aria-label="5 stars" data-testid="button-star-5">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </button>
+              </div>
+              <textarea class="rating-comment" id="rating-comment" placeholder="Share your feedback (optional)"></textarea>
+              <button class="btn btn-primary" id="submit-rating" data-testid="button-submit-rating">Submit Rating</button>
+            </div>
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="detail-actions">
+            <a href="map.html" class="btn btn-secondary btn-sm">View on Map</a>
+            <button class="btn btn-primary btn-sm" id="btn-subscribe" data-testid="button-subscribe">Get Updates</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>About Civic-Resolve</h4>
+          <p>Civic-Resolve is a community-driven platform designed to bridge the gap between citizens and local government.</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="report.html">Report Issue</a></li>
+            <li><a href="map.html">Issue Map</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">Contact Support</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <ul>
+            <li>Email: support@civic-resolve.gov</li>
+            <li>Phone: (555) 123-4567</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-legal">
+        <p class="footer-copyright">&copy; 2024 Civic-Resolve. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/mockData.js"></script>
+  <script src="js/statusUtils.js"></script>
+  <script src="js/supabase-config-loader.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+</html>

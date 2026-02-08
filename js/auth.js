@@ -1,0 +1,758 @@
+/**
+ * Civic-Resolve - Authentication Module
+ * Supabase Authentication Integration
+ */
+
+const CivicAuth = (function() {
+  'use strict';
+
+  // --- OAuth / redirect safety: prevent open redirects (allowlist only) ---
+  var ALLOWED_REDIRECT_PATHS = [
+    'dashboard.html', 'dashboard',
+    'report.html', 'report',
+    'map.html', 'map',
+    'authority.html', 'authority',
+    'index.html', ''
+  ];
+
+  function isAllowedRedirect(value) {
+    if (typeof value !== 'string' || value.includes('//') || value.includes(':')) return false;
+    var path = (value.split('?')[0].split('#')[0] || '').trim();
+    return ALLOWED_REDIRECT_PATHS.indexOf(path) !== -1;
+  }
+
+  function getSafeRedirectUrl(redirect) {
+    if (!redirect) return null;
+    return isAllowedRedirect(redirect) ? redirect : null;
+  }
+
+  // Supabase client will be initialized when config is available
+  let supabaseClient = null;
+
+  /**
+   * Initialize Supabase client
+   */
+  function initSupabase() {
+    if (typeof window === 'undefined') return null;
+
+    // Use pre-initialized client from config loader if available
+    if (window.supabaseClient) {
+      return window.supabaseClient;
+    }
+
+    // Try to get config from window (set by config loader)
+    const supabaseUrl = window.__SUPABASE_URL__ || '';
+    const supabaseAnonKey = window.__SUPABASE_ANON_KEY__ || '';
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.warn('Supabase configuration not found. Auth features may not work.');
+      return null;
+    }
+
+    // Check if Supabase client library is loaded
+    if (typeof window.supabase === 'undefined') {
+      console.warn('Supabase client library not loaded. Please include supabase-config-loader.js before auth.js.');
+      return null;
+    }
+
+    return window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+  }
+
+  /**
+   * Initialize authentication handlers
+   */
+  function init() {
+    // Wait for Supabase to be ready
+    function initializeAuth() {
+      supabaseClient = initSupabase();
+      
+      // Always run auth guard first to show/hide page appropriately
+      initAuthGuard();
+      
+      if (!supabaseClient) {
+        console.warn('Supabase client not initialized. Auth features may be limited.');
+        // For public pages, show them even without Supabase
+        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+        const publicPages = ['login.html', 'login', 'signup.html', 'signup', 'index.html', 'index', ''];
+        if (publicPages.includes(currentPage)) {
+          document.body.style.visibility = 'visible';
+        }
+        return;
+      }
+
+      // Initialize auth features
+      initLoginForm();
+      initSignupForm();
+      initPasswordToggle();
+      animateAuthCard();
+      checkSession();
+    }
+
+    // Check if Supabase is already ready
+    if (window.supabaseClient) {
+      initializeAuth();
+    } else {
+      // Wait for Supabase to be ready
+      window.addEventListener('supabaseReady', initializeAuth, { once: true });
+      // Fallback: try after a delay
+      setTimeout(initializeAuth, 500);
+    }
+  }
+
+  /**
+   * Check existing session on page load
+   */
+  async function checkSession() {
+    if (!supabaseClient) return;
+
+    try {
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      
+      if (session && !error) {
+        // Session exists, update UI
+        const user = session.user;
+        const userMetadata = user.user_metadata || {};
+        
+        // Fetch user profile from our users table
+        const profile = await fetchUserProfile(user.id);
+        
+        if (profile) {
+          const sessionData = {
+            id: user.id,
+            userId: user.id,
+            email: user.email,
+            name: profile.name || userMetadata.name || user.email.split('@')[0],
+            role: profile.role || userMetadata.role || 'citizen',
+            createdAt: user.created_at,
+          };
+          
+          saveSessionToStorage(sessionData);
+          updateNavigation(sessionData);
+        }
+      }
+    } catch (error) {
+      console.error('Error checking session:', error);
+    }
+  }
+
+  /**
+   * Fetch user profile from our users table
+   */
+  async function fetchUserProfile(userId) {
+    try {
+      const response = await fetch(`/api/users/${userId}`);
+      if (response.ok) {
+        return await response.json();
+      }
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+    }
+    return null;
+  }
+
+  /**
+   * Initialize login form
+   */
+  function initLoginForm() {
+    const form = document.getElementById('login-form');
+    if (!form) return;
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      if (!supabaseClient) {
+        showError('email', 'Authentication service not available');
+        return;
+      }
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const remember = document.getElementById('remember')?.checked || false;
+
+      // Clear previous errors
+      clearErrors();
+
+      // Validate
+      let valid = true;
+      if (!email) {
+        showError('email', 'Email is required');
+        valid = false;
+      } else if (!isValidEmail(email)) {
+        showError('email', 'Please enter a valid email address');
+        valid = false;
+      }
+
+      if (!password) {
+        showError('password', 'Password is required');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      // Process login
+      setLoading(true);
+      
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: email.toLowerCase(),
+          password: password,
+        });
+
+        if (error) {
+          setLoading(false);
+          if (error.message.includes('Invalid login credentials')) {
+            showError('password', 'Incorrect email or password');
+          } else {
+            showError('email', error.message);
+          }
+          return;
+        }
+
+        if (data.user && data.session) {
+          // Fetch user profile
+          const profile = await fetchUserProfile(data.user.id);
+          
+          // Create or update user in our users table if needed
+          if (!profile) {
+            // User doesn't exist in our users table, create it
+            try {
+              await fetch('/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  email: data.user.email,
+                  name: data.user.user_metadata?.name || data.user.email.split('@')[0],
+                  role: data.user.user_metadata?.role || 'citizen',
+                }),
+              });
+            } catch (err) {
+              console.error('Error creating user profile:', err);
+            }
+          }
+
+          const sessionData = {
+            id: data.user.id,
+            userId: data.user.id,
+            email: data.user.email,
+            name: profile?.name || data.user.user_metadata?.name || data.user.email.split('@')[0],
+            role: profile?.role || data.user.user_metadata?.role || 'citizen',
+            createdAt: data.user.created_at,
+            remember: remember
+          };
+
+          saveSessionToStorage(sessionData);
+          
+          // Redirect immediately based on role
+          redirectAfterAuth(sessionData.role);
+        }
+      } catch (error) {
+        setLoading(false);
+        showError('email', 'An error occurred during login. Please try again.');
+        console.error('Login error:', error);
+      }
+    });
+  }
+
+  /**
+   * Initialize signup form
+   */
+  function initSignupForm() {
+    const form = document.getElementById('signup-form');
+    if (!form) return;
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      if (!supabaseClient) {
+        showError('email', 'Authentication service not available');
+        return;
+      }
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const role = document.querySelector('input[name="role"]:checked')?.value || 'citizen';
+      const termsAccepted = document.getElementById('terms')?.checked || false;
+
+      // Clear previous errors
+      clearErrors();
+
+      // Validate
+      let valid = true;
+      if (!name) {
+        showError('name', 'Name is required');
+        valid = false;
+      } else if (name.length < 2) {
+        showError('name', 'Name must be at least 2 characters');
+        valid = false;
+      }
+
+      if (!email) {
+        showError('email', 'Email is required');
+        valid = false;
+      } else if (!isValidEmail(email)) {
+        showError('email', 'Please enter a valid email address');
+        valid = false;
+      }
+
+      if (!password) {
+        showError('password', 'Password is required');
+        valid = false;
+      } else if (password.length < 8) {
+        showError('password', 'Password must be at least 8 characters');
+        valid = false;
+      }
+
+      if (!termsAccepted) {
+        showError('terms', 'You must accept the terms to continue');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      // Process signup
+      setLoading(true);
+      
+      try {
+        // Sign up with Supabase Auth
+        const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+          email: email.toLowerCase(),
+          password: password,
+          options: {
+            data: {
+              name: name,
+              role: role,
+            }
+          }
+        });
+
+        if (authError) {
+          setLoading(false);
+          if (authError.message.includes('already registered')) {
+            showError('email', 'An account with this email already exists');
+          } else {
+            showError('email', authError.message);
+          }
+          return;
+        }
+
+        if (authData.user) {
+          // The database trigger will automatically create the user profile
+          // Wait a moment for the trigger to complete, then fetch the profile
+          setTimeout(async () => {
+            try {
+              // Fetch the user profile (created by trigger)
+              const profile = await fetchUserProfile(authData.user.id);
+              
+              // If profile doesn't exist yet, try creating it manually (fallback)
+              if (!profile) {
+                const response = await fetch('/api/users', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    id: authData.user.id,
+                    email: authData.user.email,
+                    name: name,
+                    role: role,
+                  }),
+                });
+                
+                if (!response.ok) {
+                  throw new Error('Failed to create user profile');
+                }
+              }
+
+              // Auto-login after signup
+              const sessionData = {
+                id: authData.user.id,
+                userId: authData.user.id,
+                email: authData.user.email,
+                name: name,
+                role: role,
+                createdAt: authData.user.created_at,
+              };
+
+              saveSessionToStorage(sessionData);
+              
+              // Redirect immediately based on role
+              redirectAfterAuth(role);
+            } catch (error) {
+              setLoading(false);
+              showError('email', 'Account created but profile setup failed. Please try logging in.');
+              console.error('Profile creation error:', error);
+            }
+          }, 500); // Wait 500ms for trigger to complete
+        }
+      } catch (error) {
+        setLoading(false);
+        showError('email', 'An error occurred during signup. Please try again.');
+        console.error('Signup error:', error);
+      }
+    });
+  }
+
+  /**
+   * Initialize password visibility toggle
+   */
+  function initPasswordToggle() {
+    document.querySelectorAll('.password-toggle').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const wrapper = this.closest('.password-input-wrapper');
+        const input = wrapper.querySelector('input');
+        const showIcon = this.querySelector('.icon-show');
+        const hideIcon = this.querySelector('.icon-hide');
+
+        if (input.type === 'password') {
+          input.type = 'text';
+          showIcon.style.display = 'none';
+          hideIcon.style.display = 'block';
+        } else {
+          input.type = 'password';
+          showIcon.style.display = 'block';
+          hideIcon.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  /**
+   * Initialize auth guard for protected pages
+   */
+  function initAuthGuard() {
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    // Public pages (include both .html and clean URLs for Vercel: /login, /signup)
+    const publicPages = ['login.html', 'login', 'signup.html', 'signup', 'index.html', 'index', ''];
+    const authPages = ['login.html', 'login', 'signup.html', 'signup'];
+    const session = getSession();
+
+    // Keep login/signup pages visible immediately to prevent flicker (no hide then show)
+    if (authPages.includes(currentPage)) {
+      document.body.style.visibility = 'visible';
+    }
+
+    // If on auth page and already logged in, redirect
+    if (authPages.includes(currentPage) && session) {
+      redirectAfterAuth(session.role);
+      return;
+    }
+
+    // If on protected page and not logged in, redirect to login immediately
+    if (!publicPages.includes(currentPage) && !session) {
+      document.body.style.visibility = 'hidden';
+      // Store intended destination only if allowlisted (OAuth-safe, no open redirect)
+      if (isAllowedRedirect(currentPage)) {
+        sessionStorage.setItem('civic_redirect', currentPage);
+      }
+      window.location.replace('login.html');
+      return;
+    }
+    
+    // Authority portal is only accessible to authority role users
+    if (currentPage === 'authority.html' || currentPage === 'authority') {
+      if (!session || session.role !== 'authority') {
+        // Hide page content immediately
+        document.body.style.visibility = 'hidden';
+        window.location.replace(session ? 'dashboard.html' : 'login.html');
+        return;
+      }
+    }
+    
+    // Admin users can ONLY access authority portal - redirect them if on other pages
+    if (session && session.role === 'authority') {
+      const adminOnlyPage = 'authority.html';
+      const allowedForAdmin = ['authority.html', 'authority', 'login.html', 'login', 'signup.html', 'signup'];
+      if (!allowedForAdmin.includes(currentPage)) {
+        document.body.style.visibility = 'hidden';
+        window.location.replace(adminOnlyPage);
+        return;
+      }
+    }
+    
+    // Show page content (auth passed)
+    document.body.style.visibility = 'visible';
+    
+    // Hide Authority Portal link for non-authority users
+    hideAuthorityLinkForNonAdmin(session);
+
+    // Update navigation based on auth state
+    if (session) {
+      updateNavigation(session);
+    } else {
+      addAuthButtons();
+    }
+  }
+  
+  /**
+   * Hide Authority Portal link from navigation for non-admin users
+   */
+  function hideAuthorityLinkForNonAdmin(session) {
+    // Hide authority links if user is not an authority
+    const isAuthority = session && session.role === 'authority';
+    
+    document.querySelectorAll('a[href="authority.html"], a[href="/authority"]').forEach(link => {
+      const menuItem = link.closest('.nav-menu-item') || link.parentElement;
+      if (menuItem && !isAuthority) {
+        menuItem.style.display = 'none';
+      }
+    });
+  }
+
+  /**
+   * Add Sign In/Sign Up buttons when user is not logged in
+   */
+  function addAuthButtons() {
+    const nav = document.querySelector('.nav-container');
+    if (!nav) return;
+
+    // Remove existing auth buttons if any
+    const existingAuthButtons = nav.querySelector('.auth-buttons');
+    if (existingAuthButtons) return;
+
+    // Remove user menu if it exists
+    const existingUserMenu = nav.querySelector('.user-menu');
+    if (existingUserMenu) {
+      existingUserMenu.remove();
+    }
+
+    // Create auth buttons container
+    const authButtons = document.createElement('div');
+    authButtons.className = 'auth-buttons';
+    authButtons.innerHTML = `
+      <a href="login.html" class="btn btn-outline btn-sm nav-auth-btn">Sign In</a>
+      <a href="signup.html" class="btn btn-primary btn-sm nav-auth-btn">Sign Up</a>
+    `;
+
+    nav.appendChild(authButtons);
+  }
+
+  /**
+   * Update navigation with user info
+   */
+  function updateNavigation(session) {
+    // Add user menu to navigation if not on auth pages
+    const nav = document.querySelector('.nav-container');
+    if (!nav) return;
+
+    // Remove auth buttons if they exist
+    const existingAuthButtons = nav.querySelector('.auth-buttons');
+    if (existingAuthButtons) {
+      existingAuthButtons.remove();
+    }
+
+    // Check if user menu already exists
+    if (nav.querySelector('.user-menu')) return;
+
+    const userMenu = document.createElement('div');
+    userMenu.className = 'user-menu';
+    userMenu.innerHTML = `
+      <button class="user-menu-btn" data-testid="button-user-menu">
+        <span class="user-avatar">${getInitials(session.name)}</span>
+        <span class="user-name">${session.name}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div class="user-dropdown" hidden>
+        <div class="user-dropdown-header">
+          <span class="user-dropdown-name">${session.name}</span>
+          <span class="user-dropdown-email">${session.email}</span>
+          <span class="user-dropdown-role">${session.role === 'authority' ? 'Authority' : 'Citizen'}</span>
+        </div>
+        <div class="user-dropdown-divider"></div>
+        <a href="dashboard.html" class="user-dropdown-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Dashboard
+        </a>
+        ${session.role === 'authority' ? `
+        <a href="authority.html" class="user-dropdown-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Authority Portal
+        </a>
+        ` : ''}
+        <button class="user-dropdown-item logout-btn" data-testid="button-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    `;
+
+    nav.appendChild(userMenu);
+
+    // Toggle dropdown
+    const menuBtn = userMenu.querySelector('.user-menu-btn');
+    const dropdown = userMenu.querySelector('.user-dropdown');
+
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.hidden = !dropdown.hidden;
+    });
+
+    // Close on outside click
+    document.addEventListener('click', () => {
+      dropdown.hidden = true;
+    });
+
+    // Logout
+    userMenu.querySelector('.logout-btn').addEventListener('click', () => {
+      logout();
+    });
+  }
+
+  /**
+   * Redirect after authentication (OAuth-safe: allowlisted paths only, no open redirects)
+   */
+  function redirectAfterAuth(role) {
+    var redirect = sessionStorage.getItem('civic_redirect');
+    sessionStorage.removeItem('civic_redirect');
+
+    var safeRedirect = getSafeRedirectUrl(redirect);
+
+    setTimeout(function() {
+      if (safeRedirect && safeRedirect !== 'index.html' && safeRedirect !== '') {
+        window.location.replace(safeRedirect);
+        return;
+      }
+
+      if (role === 'authority') {
+        window.location.replace('authority.html');
+      } else {
+        window.location.replace('dashboard.html');
+      }
+    }, 50);
+  }
+
+  /**
+   * Logout user
+   */
+  async function logout() {
+    if (supabaseClient) {
+      try {
+        await supabaseClient.auth.signOut();
+      } catch (error) {
+        console.error('Logout error:', error);
+      }
+    }
+    
+    localStorage.removeItem('civic_resolve_session');
+    
+    // Redirect immediately to login
+    window.location.replace('login.html');
+  }
+
+  /**
+   * Get current session
+   */
+  function getSession() {
+    try {
+      const session = localStorage.getItem('civic_resolve_session');
+      return session ? JSON.parse(session) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Save session to localStorage (for UI purposes)
+   */
+  function saveSessionToStorage(session) {
+    localStorage.setItem('civic_resolve_session', JSON.stringify(session));
+  }
+
+  /**
+   * Show form error
+   */
+  function showError(fieldId, message) {
+    const errorEl = document.getElementById(`${fieldId}-error`);
+    const inputEl = document.getElementById(fieldId);
+    
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.add('visible');
+    }
+    if (inputEl) {
+      inputEl.classList.add('error');
+    }
+  }
+
+  /**
+   * Clear all form errors
+   */
+  function clearErrors() {
+    document.querySelectorAll('.form-error').forEach(el => {
+      el.textContent = '';
+      el.classList.remove('visible');
+    });
+    document.querySelectorAll('.form-input.error').forEach(el => {
+      el.classList.remove('error');
+    });
+  }
+
+  /**
+   * Set loading state
+   */
+  function setLoading(loading) {
+    const btn = document.querySelector('button[type="submit"]');
+    if (!btn) return;
+
+    const textEl = btn.querySelector('.btn-text');
+    const loadingEl = btn.querySelector('.btn-loading');
+
+    if (loading) {
+      btn.disabled = true;
+      if (textEl) textEl.style.display = 'none';
+      if (loadingEl) loadingEl.style.display = 'flex';
+    } else {
+      btn.disabled = false;
+      if (textEl) textEl.style.display = 'block';
+      if (loadingEl) loadingEl.style.display = 'none';
+    }
+  }
+
+  /**
+   * Animate auth card on load
+   */
+  function animateAuthCard() {
+    if (typeof gsap === 'undefined') return;
+
+    const card = document.querySelector('.auth-card');
+    if (!card) return;
+
+    gsap.fromTo(card,
+      { opacity: 0, y: 30, scale: 0.98 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'power2.out' }
+    );
+
+    gsap.fromTo('.form-group',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.1, delay: 0.2 }
+    );
+  }
+
+  // Utility functions
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function getInitials(name) {
+    if (!name) return 'U';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().substr(0, 2);
+  }
+
+  // Initialize when DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  // Public API
+  return {
+    getSession,
+    logout,
+    isAuthenticated: () => !!getSession()
+  };
+
+})();
+
+// Make globally available
+window.CivicAuth = CivicAuth;

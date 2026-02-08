@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Report a civic issue to local authorities through Civic-Resolve">
+  <title>Report an Issue | Civic-Resolve</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+</head>
+<body style="visibility: hidden;">
+  <!-- Navigation Header -->
+  <header class="nav-header">
+    <nav class="nav-container" role="navigation" aria-label="Main navigation">
+      <div class="nav-brand">
+        <div class="nav-brand-icon" aria-hidden="true">CR</div>
+        <a href="index.html" class="nav-brand-text">Civic-Resolve</a>
+      </div>
+      
+      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      
+      <ul class="nav-menu">
+        <li class="nav-menu-item"><a href="index.html" class="nav-link">Home</a></li>
+        <li class="nav-menu-item"><a href="report.html" class="nav-link active">Report Issue</a></li>
+        <li class="nav-menu-item"><a href="map.html" class="nav-link">Issue Map</a></li>
+        <li class="nav-menu-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li class="nav-menu-item"><a href="authority.html" class="nav-link">Authority Portal</a></li>
+      </ul>
+    </nav>
+    
+    <!-- Mobile Navigation -->
+    <div class="nav-mobile" aria-label="Mobile navigation">
+      <ul class="nav-menu">
+        <li class="nav-menu-item"><a href="index.html" class="nav-link">Home</a></li>
+        <li class="nav-menu-item"><a href="report.html" class="nav-link active">Report Issue</a></li>
+        <li class="nav-menu-item"><a href="map.html" class="nav-link">Issue Map</a></li>
+        <li class="nav-menu-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li class="nav-menu-item"><a href="authority.html" class="nav-link">Authority Portal</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <div class="page-header-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+        <span aria-current="page">Report Issue</span>
+      </nav>
+      <h1 class="page-title">Report a Civic Issue</h1>
+      <p class="page-subtitle">Help improve your community by reporting issues that need attention</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content report-page">
+    <div class="container">
+      
+      <!-- Progress Indicator -->
+      <div class="report-progress" data-scroll-reveal>
+        <div class="progress-steps">
+          <div class="progress-step active" data-step="1">
+            <span class="progress-step-number">1</span>
+            <span class="progress-step-label">Category</span>
+          </div>
+          <div class="progress-connector"></div>
+          <div class="progress-step" data-step="2">
+            <span class="progress-step-number">2</span>
+            <span class="progress-step-label">Identity</span>
+          </div>
+          <div class="progress-connector"></div>
+          <div class="progress-step" data-step="3">
+            <span class="progress-step-number">3</span>
+            <span class="progress-step-label">Location</span>
+          </div>
+          <div class="progress-connector"></div>
+          <div class="progress-step" data-step="4">
+            <span class="progress-step-number">4</span>
+            <span class="progress-step-label">Details</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Category Selection -->
+      <section class="report-section" id="step-category" data-scroll-reveal>
+        <div class="section-header-inline">
+          <h2 class="section-title-sm">Select Issue Category</h2>
+          <p class="section-desc">Choose the category that best describes your issue</p>
+        </div>
+        
+        <div class="category-grid">
+          <button class="category-card" data-category="roads" type="button">
+            <div class="category-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+              </svg>
+            </div>
+            <span class="category-label">Roads</span>
+            <span class="category-desc">Potholes, damaged roads, traffic signals</span>
+          </button>
+          
+          <button class="category-card" data-category="sanitation" type="button">
+            <div class="category-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </div>
+            <span class="category-label">Sanitation</span>
+            <span class="category-desc">Waste collection, cleanliness, sewage</span>
+          </button>
+          
+          <button class="category-card" data-category="water" type="button">
+            <div class="category-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/>
+                <path d="M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+              </svg>
+            </div>
+            <span class="category-label">Water</span>
+            <span class="category-desc">Supply issues, leakage, drainage</span>
+          </button>
+          
+          <button class="category-card" data-category="electricity" type="button">
+            <div class="category-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <span class="category-label">Electricity</span>
+            <span class="category-desc">Street lights, power outages, wiring</span>
+          </button>
+          
+          <button class="category-card" data-category="safety" type="button">
+            <div class="category-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </div>
+            <span class="category-label">Public Safety</span>
+            <span class="category-desc">Security concerns, hazards, accidents</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 2: Identity Level -->
+      <section class="report-section" id="step-identity" data-scroll-reveal>
+        <div class="section-header-inline">
+          <h2 class="section-title-sm">Choose Identity Level</h2>
+          <p class="section-desc">Select how you want to be identified with this report</p>
+        </div>
+        
+        <div class="identity-options">
+          <button class="identity-card selected" data-identity="anonymous" type="button">
+            <div class="identity-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                <path d="M3 3l18 18" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="identity-info">
+              <span class="identity-label">Anonymous</span>
+              <span class="identity-desc">Report without revealing your identity</span>
+            </div>
+            <div class="identity-check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+          </button>
+          
+          <button class="identity-card" data-identity="email" type="button">
+            <div class="identity-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div class="identity-info">
+              <span class="identity-label">Email Verified</span>
+              <span class="identity-desc">Receive updates via email</span>
+            </div>
+            <div class="identity-check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+          </button>
+          
+          <button class="identity-card locked" data-identity="resident" type="button">
+            <div class="identity-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </div>
+            <div class="identity-info">
+              <span class="identity-label">
+                Verified Resident
+                <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0110 0v4"/>
+                </svg>
+              </span>
+              <span class="identity-desc">Full access with address verification</span>
+            </div>
+            <div class="identity-check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+          </button>
+        </div>
+        
+        <div class="identity-notice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Verified residents have priority processing and can access exclusive features.</span>
+        </div>
+      </section>
+
+      <!-- Step 3: Location Selection -->
+      <section class="report-section" id="step-location" data-scroll-reveal>
+        <div class="section-header-inline">
+          <h2 class="section-title-sm">Select Issue Location</h2>
+          <p class="section-desc">Click on the map to pinpoint the exact location of the issue</p>
+        </div>
+        
+        <div class="location-wrapper">
+          <div class="map-placeholder" id="location-map">
+            <div class="map-overlay">
+              <div class="map-grid"></div>
+              <div class="map-pin" id="map-pin">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                </svg>
+              </div>
+              <div class="map-instruction">
+                <span>Click anywhere to drop a pin</span>
+              </div>
+            </div>
+            <div class="map-controls">
+              <button type="button" class="map-control-btn" title="Zoom in">+</button>
+              <button type="button" class="map-control-btn" title="Zoom out">-</button>
+              <button type="button" class="map-control-btn" title="My location">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v4m0 12v4m10-10h-4M6 12H2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Municipal Boundary Warning -->
+          <div class="boundary-warning" id="boundary-warning">
+            <div class="warning-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <div class="warning-content">
+              <strong>Outside Municipal Boundary</strong>
+              <p>The selected location appears to be outside our service area. Issues reported here will be forwarded to the appropriate jurisdiction.</p>
+            </div>
+            <button type="button" class="warning-close" aria-label="Dismiss warning">&times;</button>
+          </div>
+          
+          <div class="location-display">
+            <div class="location-field">
+              <label class="form-label">Selected Location</label>
+              <input type="text" class="form-input" id="location-address" value="123 Main Street, Downtown District" readonly>
+            </div>
+            <div class="location-coords">
+              <span>Lat: 28.6139</span>
+              <span>Lng: 77.2090</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Deduplication Section -->
+      <section class="report-section dedup-section" id="step-dedup" data-scroll-reveal>
+        <div class="dedup-header">
+          <div class="dedup-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="dedup-title">
+            <h3>Similar Issues Nearby</h3>
+            <p>We found existing reports in this area. Consider subscribing instead of creating a duplicate.</p>
+          </div>
+        </div>
+        
+        <div class="nearby-issues">
+          <div class="nearby-issue-card">
+            <div class="nearby-issue-status">
+              <span class="status-badge status-progress">In Progress</span>
+              <span class="nearby-distance">120m away</span>
+            </div>
+            <h4 class="nearby-issue-title">Large pothole on Main Street near junction</h4>
+            <p class="nearby-issue-desc">Deep pothole causing traffic slowdown and potential vehicle damage...</p>
+            <div class="nearby-issue-meta">
+              <span>Reported 3 days ago</span>
+              <span>12 subscribers</span>
+            </div>
+            <button type="button" class="btn btn-subscribe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+              Subscribe to Updates
+            </button>
+          </div>
+          
+          <div class="nearby-issue-card">
+            <div class="nearby-issue-status">
+              <span class="status-badge status-pending">Pending</span>
+              <span class="nearby-distance">200m away</span>
+            </div>
+            <h4 class="nearby-issue-title">Street light not working at night</h4>
+            <p class="nearby-issue-desc">The street light near the bus stop has been out for a week...</p>
+            <div class="nearby-issue-meta">
+              <span>Reported 5 days ago</span>
+              <span>8 subscribers</span>
+            </div>
+            <button type="button" class="btn btn-subscribe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+              Subscribe to Updates
+            </button>
+          </div>
+        </div>
+        
+        <div class="dedup-divider">
+          <span>or continue with new report</span>
+        </div>
+      </section>
+
+      <!-- Step 4: Issue Details Form -->
+      <section class="report-section" id="step-details" data-scroll-reveal>
+        <div class="section-header-inline">
+          <h2 class="section-title-sm">Issue Details</h2>
+          <p class="section-desc">Provide detailed information about the issue</p>
+        </div>
+        
+        <form id="report-form" class="report-form">
+          <div class="form-group">
+            <label for="issue-title" class="form-label">Issue Title <span class="required">*</span></label>
+            <input type="text" id="issue-title" class="form-input" placeholder="Brief description of the issue" required>
+            <span class="form-hint">Be specific and concise (e.g., "Large pothole on Main Street near bus stop")</span>
+          </div>
+          
+          <div class="form-group">
+            <label for="issue-description" class="form-label">Detailed Description <span class="required">*</span></label>
+            <textarea id="issue-description" class="form-textarea" placeholder="Please provide as much detail as possible about the issue, including when you first noticed it and any safety concerns." required></textarea>
+            <div class="textarea-counter">
+              <span id="char-count">0</span> / 1000 characters
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Upload Photos</label>
+            <div class="upload-area" id="upload-area">
+              <div class="upload-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="upload-text">Drop images here or click to upload</span>
+                <span class="upload-hint">Maximum 5 images, 5MB each (JPG, PNG)</span>
+              </div>
+              <input type="file" id="photo-upload" accept="image/*" multiple hidden>
+            </div>
+            
+            <!-- Preview Area (UI simulation) -->
+            <div class="upload-preview" id="upload-preview">
+              <div class="preview-item">
+                <div class="preview-image" style="background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);"></div>
+                <button type="button" class="preview-remove" aria-label="Remove image">&times;</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="urgency-level" class="form-label">Urgency Level</label>
+            <div class="urgency-selector">
+              <button type="button" class="urgency-option" data-urgency="low">
+                <span class="urgency-dot low"></span>
+                Low
+              </button>
+              <button type="button" class="urgency-option selected" data-urgency="medium">
+                <span class="urgency-dot medium"></span>
+                Medium
+              </button>
+              <button type="button" class="urgency-option" data-urgency="high">
+                <span class="urgency-dot high"></span>
+                High
+              </button>
+              <button type="button" class="urgency-option" data-urgency="critical">
+                <span class="urgency-dot critical"></span>
+                Critical
+              </button>
+            </div>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary">Save as Draft</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">
+              <span class="btn-text">Submit Report</span>
+              <span class="btn-loader" hidden>
+                <svg class="spinner" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="31.4" stroke-dashoffset="10"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="success-modal" hidden>
+    <div class="modal-content success-modal">
+      <div class="success-animation">
+        <div class="success-circle">
+          <svg class="success-checkmark" viewBox="0 0 52 52">
+            <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+            <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+          </svg>
+        </div>
+      </div>
+      <h2 class="modal-title">Report Submitted Successfully!</h2>
+      <p class="modal-message">Your issue has been registered and assigned tracking ID:</p>
+      <div class="tracking-id">
+        <span>CR-2024-</span><span id="tracking-number">48291</span>
+      </div>
+      <p class="modal-submessage">You will receive updates via your selected notification method.</p>
+      <div class="modal-actions">
+        <a href="dashboard.html" class="btn btn-primary">Track My Issue</a>
+        <button type="button" class="btn btn-secondary" id="close-modal">Report Another</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>About Civic-Resolve</h4>
+          <p>Civic-Resolve is a community-driven platform designed to bridge the gap between citizens and local government, enabling efficient reporting and resolution of civic issues.</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="report.html">Report Issue</a></li>
+            <li><a href="map.html">Issue Map</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">Contact Support</a></li>
+            <li><a href="#">API Documentation</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Contact</h4>
+          <ul>
+            <li>Email: support@civic-resolve.gov</li>
+            <li>Phone: (555) 123-4567</li>
+            <li>Hours: Mon-Fri, 8AM-5PM</li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-legal">
+        <p class="footer-legal-text">
+          This platform is provided as a public service. All reports are subject to review and verification by authorized personnel. 
+          Personal information is handled in accordance with applicable privacy laws and regulations.
+        </p>
+        <p class="footer-copyright">
+          &copy; 2024 Civic-Resolve. All rights reserved. An official government service.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/mockData.js"></script>
+  <script src="js/statusUtils.js"></script>
+  <script src="js/supabase-config-loader.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+</html>
