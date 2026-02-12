@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,8 +11,9 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 </head>
+
 <body class="auth-page">
-  
+
   <div class="auth-container">
     <div class="auth-card">
       <div class="auth-header">
@@ -26,56 +28,35 @@
       <form id="signup-form" class="auth-form" method="post" action="#" novalidate>
         <div class="form-group">
           <label for="name" class="form-label">Full Name</label>
-          <input 
-            type="text" 
-            id="name" 
-            name="name" 
-            class="form-input" 
-            placeholder="Enter your full name"
-            required
-            autocomplete="name"
-            data-testid="input-name"
-          >
+          <input type="text" id="name" name="name" class="form-input" placeholder="Enter your full name" required
+            autocomplete="name" data-testid="input-name">
           <span class="form-error" id="name-error"></span>
         </div>
 
         <div class="form-group">
           <label for="email" class="form-label">Email Address</label>
-          <input 
-            type="email" 
-            id="email" 
-            name="email" 
-            class="form-input" 
-            placeholder="you@example.com"
-            required
-            autocomplete="email"
-            data-testid="input-email"
-          >
+          <input type="email" id="email" name="email" class="form-input" placeholder="you@example.com" required
+            autocomplete="email" data-testid="input-email">
           <span class="form-error" id="email-error"></span>
         </div>
 
         <div class="form-group">
           <label for="password" class="form-label">Password</label>
           <div class="password-input-wrapper">
-            <input 
-              type="password" 
-              id="password" 
-              name="password" 
-              class="form-input" 
-              placeholder="Create a strong password"
-              required
-              autocomplete="new-password"
-              minlength="8"
-              data-testid="input-password"
-            >
-            <button type="button" class="password-toggle" aria-label="Toggle password visibility" data-testid="button-toggle-password">
+            <input type="password" id="password" name="password" class="form-input"
+              placeholder="Create a strong password" required autocomplete="new-password" minlength="8"
+              data-testid="input-password">
+            <button type="button" class="password-toggle" aria-label="Toggle password visibility"
+              data-testid="button-toggle-password">
               <svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                <circle cx="12" cy="12" r="3"/>
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
               </svg>
-              <svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
-                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
-                <line x1="1" y1="1" x2="23" y2="23"/>
+              <svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                style="display:none">
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
               </svg>
             </button>
           </div>
@@ -83,47 +64,14 @@
           <span class="form-error" id="password-error"></span>
         </div>
 
-        <div class="form-group">
-          <label for="role" class="form-label">Account Type</label>
-          <div class="role-selector">
-            <label class="role-option">
-              <input type="radio" name="role" value="citizen" checked data-testid="radio-citizen">
-              <div class="role-card">
-                <div class="role-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
-                  </svg>
-                </div>
-                <div class="role-info">
-                  <span class="role-title">Citizen</span>
-                  <span class="role-desc">Report and track issues in your area</span>
-                </div>
-              </div>
-            </label>
-            <label class="role-option">
-              <input type="radio" name="role" value="authority" data-testid="radio-authority">
-              <div class="role-card">
-                <div class="role-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                    <path d="M2 17l10 5 10-5"/>
-                    <path d="M2 12l10 5 10-5"/>
-                  </svg>
-                </div>
-                <div class="role-info">
-                  <span class="role-title">Authority</span>
-                  <span class="role-desc">Manage and resolve reported issues</span>
-                </div>
-              </div>
-            </label>
-          </div>
-        </div>
+        <!-- Role is always citizen for new signups -->
+        <input type="hidden" name="role" value="citizen" data-testid="input-role">
 
         <div class="form-group">
           <label class="checkbox-label">
             <input type="checkbox" id="terms" name="terms" required data-testid="checkbox-terms">
-            <span class="checkbox-text">I agree to the <a href="#" class="form-link">Terms of Service</a> and <a href="#" class="form-link">Privacy Policy</a></span>
+            <span class="checkbox-text">I agree to the <a href="#" class="form-link">Terms of Service</a> and <a
+                href="#" class="form-link">Privacy Policy</a></span>
           </label>
           <span class="form-error" id="terms-error"></span>
         </div>
@@ -132,7 +80,7 @@
           <span class="btn-text">Create Account</span>
           <span class="btn-loading" style="display:none">
             <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round" />
             </svg>
           </span>
         </button>
@@ -156,4 +104,5 @@
   <script src="js/supabase-config-loader.js"></script>
   <script src="js/auth.js"></script>
 </body>
+
 </html>

@@ -3,7 +3,7 @@
  * Supabase Authentication Integration
  */
 
-const CivicAuth = (function() {
+const CivicAuth = (function () {
   'use strict';
 
   // --- OAuth / redirect safety: prevent open redirects (allowlist only) ---
@@ -12,6 +12,8 @@ const CivicAuth = (function() {
     'report.html', 'report',
     'map.html', 'map',
     'authority.html', 'authority',
+    'forgot-password.html', 'forgot-password',
+    'reset-password.html', 'reset-password',
     'index.html', ''
   ];
 
@@ -62,18 +64,28 @@ const CivicAuth = (function() {
    * Initialize authentication handlers
    */
   function init() {
-    // Wait for Supabase to be ready
+    // 1. Initialize UI components immediately (fixes toggle delay)
+    initPasswordToggle();
+    animateAuthCard();
+
+    // 2. Wait for Supabase to be ready
     function initializeAuth() {
       supabaseClient = initSupabase();
-      
+
       // Always run auth guard first to show/hide page appropriately
       initAuthGuard();
-      
+
       if (!supabaseClient) {
         console.warn('Supabase client not initialized. Auth features may be limited.');
         // For public pages, show them even without Supabase
         const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-        const publicPages = ['login.html', 'login', 'signup.html', 'signup', 'index.html', 'index', ''];
+        const publicPages = [
+          'login.html', 'login',
+          'signup.html', 'signup',
+          'forgot-password.html', 'forgot-password',
+          'reset-password.html', 'reset-password',
+          'index.html', 'index', ''
+        ];
         if (publicPages.includes(currentPage)) {
           document.body.style.visibility = 'visible';
         }
@@ -83,9 +95,12 @@ const CivicAuth = (function() {
       // Initialize auth features
       initLoginForm();
       initSignupForm();
-      initPasswordToggle();
-      animateAuthCard();
+      initForgotPasswordForm();
+      initResetPasswordForm();
       checkSession();
+
+      // Handle password reset token in URL
+      handlePasswordResetHash();
     }
 
     // Check if Supabase is already ready
@@ -107,15 +122,15 @@ const CivicAuth = (function() {
 
     try {
       const { data: { session }, error } = await supabaseClient.auth.getSession();
-      
+
       if (session && !error) {
         // Session exists, update UI
         const user = session.user;
         const userMetadata = user.user_metadata || {};
-        
+
         // Fetch user profile from our users table
         const profile = await fetchUserProfile(user.id);
-        
+
         if (profile) {
           const sessionData = {
             id: user.id,
@@ -125,7 +140,7 @@ const CivicAuth = (function() {
             role: profile.role || userMetadata.role || 'citizen',
             createdAt: user.created_at,
           };
-          
+
           saveSessionToStorage(sessionData);
           updateNavigation(sessionData);
         }
@@ -151,15 +166,28 @@ const CivicAuth = (function() {
   }
 
   /**
+   * Handle Password Reset Hash (for reset-password.html)
+   */
+  async function handlePasswordResetHash() {
+    const hash = window.location.hash;
+    if (hash && hash.includes('type=recovery')) {
+      // Supabase automatically handles the session exchange for recovery links
+      // We just need to wait a moment for the session to be established
+      // Then checkSession() will pick it up
+      console.log('Recovery link detected');
+    }
+  }
+
+  /**
    * Initialize login form
    */
   function initLoginForm() {
     const form = document.getElementById('login-form');
     if (!form) return;
 
-    form.addEventListener('submit', async function(e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
-      
+
       if (!supabaseClient) {
         showError('email', 'Authentication service not available');
         return;
@@ -191,7 +219,7 @@ const CivicAuth = (function() {
 
       // Process login
       setLoading(true);
-      
+
       try {
         const { data, error } = await supabaseClient.auth.signInWithPassword({
           email: email.toLowerCase(),
@@ -211,7 +239,7 @@ const CivicAuth = (function() {
         if (data.user && data.session) {
           // Fetch user profile
           const profile = await fetchUserProfile(data.user.id);
-          
+
           // Create or update user in our users table if needed
           if (!profile) {
             // User doesn't exist in our users table, create it
@@ -241,7 +269,7 @@ const CivicAuth = (function() {
           };
 
           saveSessionToStorage(sessionData);
-          
+
           // Redirect immediately based on role
           redirectAfterAuth(sessionData.role);
         }
@@ -260,9 +288,9 @@ const CivicAuth = (function() {
     const form = document.getElementById('signup-form');
     if (!form) return;
 
-    form.addEventListener('submit', async function(e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
-      
+
       if (!supabaseClient) {
         showError('email', 'Authentication service not available');
         return;
@@ -271,7 +299,7 @@ const CivicAuth = (function() {
       const name = document.getElementById('name').value.trim();
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      const role = document.querySelector('input[name="role"]:checked')?.value || 'citizen';
+      const role = 'citizen'; // Always citizen for new signups
       const termsAccepted = document.getElementById('terms')?.checked || false;
 
       // Clear previous errors
@@ -312,7 +340,7 @@ const CivicAuth = (function() {
 
       // Process signup
       setLoading(true);
-      
+
       try {
         // Sign up with Supabase Auth
         const { data: authData, error: authError } = await supabaseClient.auth.signUp({
@@ -343,7 +371,7 @@ const CivicAuth = (function() {
             try {
               // Fetch the user profile (created by trigger)
               const profile = await fetchUserProfile(authData.user.id);
-              
+
               // If profile doesn't exist yet, try creating it manually (fallback)
               if (!profile) {
                 const response = await fetch('/api/users', {
@@ -356,7 +384,7 @@ const CivicAuth = (function() {
                     role: role,
                   }),
                 });
-                
+
                 if (!response.ok) {
                   throw new Error('Failed to create user profile');
                 }
@@ -373,7 +401,7 @@ const CivicAuth = (function() {
               };
 
               saveSessionToStorage(sessionData);
-              
+
               // Redirect immediately based on role
               redirectAfterAuth(role);
             } catch (error) {
@@ -392,11 +420,147 @@ const CivicAuth = (function() {
   }
 
   /**
+   * Initialize Forgot Password Form
+   */
+  function initForgotPasswordForm() {
+    const form = document.getElementById('forgot-password-form');
+    if (!form) return;
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      if (!supabaseClient) {
+        showError('email', 'Authentication service not available');
+        return;
+      }
+
+      const email = document.getElementById('email').value.trim();
+
+      clearErrors();
+
+      // Validate
+      if (!email) {
+        showError('email', 'Email is required');
+        return;
+      } else if (!isValidEmail(email)) {
+        showError('email', 'Please enter a valid email address');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/reset-password.html',
+        });
+
+        if (error) {
+          setLoading(false);
+          showError('email', error.message);
+          return;
+        }
+
+        // Show success
+        setLoading(false);
+        // Replace form with success message
+        const container = form.closest('.auth-card');
+        container.innerHTML = `
+          <div class="auth-header">
+            <div class="auth-brand-icon" style="margin: 0 auto 1.5rem;">CR</div>
+            <h1 class="auth-title">Email Sent</h1>
+            <p class="auth-subtitle">Check your email for the password recovery link.</p>
+          </div>
+          <div class="auth-footer">
+            <p><a href="login.html" class="auth-link">Return to Sign In</a></p>
+          </div>
+        `;
+      } catch (error) {
+        setLoading(false);
+        showError('email', 'An error occurred. Please try again.');
+        console.error('Forgot password error:', error);
+      }
+    });
+  }
+
+  /**
+   * Initialize Reset Password Form
+   */
+  function initResetPasswordForm() {
+    const form = document.getElementById('reset-password-form');
+    if (!form) return;
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      if (!supabaseClient) {
+        showError('password', 'Authentication service not available');
+        return;
+      }
+
+      const password = document.getElementById('password').value;
+
+      clearErrors();
+
+      // Validate
+      if (!password) {
+        showError('password', 'New password is required');
+        return;
+      } else if (password.length < 8) {
+        showError('password', 'Password must be at least 8 characters');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const { error } = await supabaseClient.auth.updateUser({
+          password: password
+        });
+
+        if (error) {
+          setLoading(false);
+          showError('password', error.message);
+          return;
+        }
+
+        // Show success
+        setLoading(false);
+
+        // Replace form with success message
+        const container = form.closest('.auth-card');
+        container.innerHTML = `
+          <div class="auth-header">
+            <div class="auth-brand-icon" style="margin: 0 auto 1.5rem; background: #10b981;">✓</div>
+            <h1 class="auth-title">Password Updated</h1>
+            <p class="auth-subtitle">Your password has been reset successfully.</p>
+          </div>
+          <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="login.html" class="btn btn-primary btn-full">Sign In with New Password</a>
+          </div>
+        `;
+
+        // Clear session so they have to log in with new password
+        await supabaseClient.auth.signOut();
+        localStorage.removeItem('civic_resolve_session');
+
+      } catch (error) {
+        setLoading(false);
+        showError('password', 'An error occurred. Please try again.');
+        console.error('Reset password error:', error);
+      }
+    });
+  }
+
+  /**
    * Initialize password visibility toggle
    */
   function initPasswordToggle() {
     document.querySelectorAll('.password-toggle').forEach(btn => {
-      btn.addEventListener('click', function() {
+      // Remove any existing listeners to prevent duplicates
+      const newBtn = btn.cloneNode(true);
+      btn.parentNode.replaceChild(newBtn, btn);
+
+      newBtn.addEventListener('click', function () {
         const wrapper = this.closest('.password-input-wrapper');
         const input = wrapper.querySelector('input');
         const showIcon = this.querySelector('.icon-show');
@@ -421,17 +585,30 @@ const CivicAuth = (function() {
   function initAuthGuard() {
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
     // Public pages (include both .html and clean URLs for Vercel: /login, /signup)
-    const publicPages = ['login.html', 'login', 'signup.html', 'signup', 'index.html', 'index', ''];
-    const authPages = ['login.html', 'login', 'signup.html', 'signup'];
+    const publicPages = [
+      'login.html', 'login',
+      'signup.html', 'signup',
+      'forgot-password.html', 'forgot-password',
+      'reset-password.html', 'reset-password',
+      'index.html', 'index', ''
+    ];
+    const authPages = [
+      'login.html', 'login',
+      'signup.html', 'signup',
+      'forgot-password.html', 'forgot-password'
+    ];
     const session = getSession();
 
     // Keep login/signup pages visible immediately to prevent flicker (no hide then show)
-    if (authPages.includes(currentPage)) {
+    if (publicPages.includes(currentPage)) {
       document.body.style.visibility = 'visible';
     }
 
     // If on auth page and already logged in, redirect
-    if (authPages.includes(currentPage) && session) {
+    // EXCEPTION: reset-password page might be clicked while logged in from another session, allow it?
+    // Usually best to allow reset-password access even if logged in, but typically it opens in new context.
+    // For now, redirect only from login/signup/forgot
+    if (authPages.includes(currentPage) && session && currentPage !== 'reset-password.html') {
       redirectAfterAuth(session.role);
       return;
     }
@@ -446,19 +623,27 @@ const CivicAuth = (function() {
       window.location.replace('login.html');
       return;
     }
-    
-    // Authority portal is only accessible to authority role users
+
+    // Authority portal is only accessible to authority role users seeking the specific admin email
     if (currentPage === 'authority.html' || currentPage === 'authority') {
-      if (!session || session.role !== 'authority') {
+      const allowedAdminEmail = 'tanmay365210mogabeera@gmail.com';
+      if (!session || session.role !== 'authority' || session.email !== allowedAdminEmail) {
         // Hide page content immediately
         document.body.style.visibility = 'hidden';
         window.location.replace(session ? 'dashboard.html' : 'login.html');
         return;
       }
     }
-    
+
     // Admin users can ONLY access authority portal - redirect them if on other pages
     if (session && session.role === 'authority') {
+      const allowedAdminEmail = 'tanmay365210mogabeera@gmail.com';
+      if (session.email !== allowedAdminEmail) {
+        // Demote invalid authority users to dashboard (security fallback)
+        window.location.replace('dashboard.html');
+        return;
+      }
+
       const adminOnlyPage = 'authority.html';
       const allowedForAdmin = ['authority.html', 'authority', 'login.html', 'login', 'signup.html', 'signup'];
       if (!allowedForAdmin.includes(currentPage)) {
@@ -467,11 +652,11 @@ const CivicAuth = (function() {
         return;
       }
     }
-    
+
     // Show page content (auth passed)
     document.body.style.visibility = 'visible';
-    
-    // Hide Authority Portal link for non-authority users
+
+    // Hide Authority Portal link for non-admin users
     hideAuthorityLinkForNonAdmin(session);
 
     // Update navigation based on auth state
@@ -481,14 +666,15 @@ const CivicAuth = (function() {
       addAuthButtons();
     }
   }
-  
+
   /**
    * Hide Authority Portal link from navigation for non-admin users
    */
   function hideAuthorityLinkForNonAdmin(session) {
-    // Hide authority links if user is not an authority
-    const isAuthority = session && session.role === 'authority';
-    
+    // Hide authority links if user is not the specific admin
+    const allowedAdminEmail = 'tanmay365210mogabeera@gmail.com';
+    const isAuthority = session && session.role === 'authority' && session.email === allowedAdminEmail;
+
     document.querySelectorAll('a[href="authority.html"], a[href="/authority"]').forEach(link => {
       const menuItem = link.closest('.nav-menu-item') || link.parentElement;
       if (menuItem && !isAuthority) {
@@ -607,7 +793,7 @@ const CivicAuth = (function() {
 
     var safeRedirect = getSafeRedirectUrl(redirect);
 
-    setTimeout(function() {
+    setTimeout(function () {
       if (safeRedirect && safeRedirect !== 'index.html' && safeRedirect !== '') {
         window.location.replace(safeRedirect);
         return;
@@ -632,9 +818,9 @@ const CivicAuth = (function() {
         console.error('Logout error:', error);
       }
     }
-    
+
     localStorage.removeItem('civic_resolve_session');
-    
+
     // Redirect immediately to login
     window.location.replace('login.html');
   }
@@ -664,7 +850,7 @@ const CivicAuth = (function() {
   function showError(fieldId, message) {
     const errorEl = document.getElementById(`${fieldId}-error`);
     const inputEl = document.getElementById(fieldId);
-    
+
     if (errorEl) {
       errorEl.textContent = message;
       errorEl.classList.add('visible');

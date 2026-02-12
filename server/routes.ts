@@ -15,8 +15,8 @@ export async function registerRoutes(
   app.use("/assets", express.static(path.join(rootDir, "assets")));
 
   // Serve static HTML pages
-  const staticPages = ["index.html", "report.html", "map.html", "dashboard.html", "authority.html", "login.html", "signup.html"];
-  
+  const staticPages = ["index.html", "report.html", "map.html", "dashboard.html", "authority.html", "login.html", "signup.html", "forgot-password.html", "reset-password.html"];
+
   staticPages.forEach(page => {
     const route = page === "index.html" ? "/" : `/${page.replace(".html", "")}`;
     app.get(route, (_req, res) => {
@@ -29,7 +29,7 @@ export async function registerRoutes(
   });
 
   // API Routes - prefix all routes with /api
-  
+
   // Health check
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", message: "Civic-Resolve API is running" });
@@ -133,7 +133,7 @@ export async function registerRoutes(
       if (req.query.status) filters.status = req.query.status;
       if (req.query.category) filters.category = req.query.category;
       if (req.query.reportedBy) filters.reportedBy = req.query.reportedBy;
-      
+
       const issues = await storage.getIssues(filters);
       res.json(issues);
     } catch (error: any) {
@@ -211,7 +211,7 @@ export async function registerRoutes(
       const filters: any = {};
       if (req.query.issueId) filters.issueId = req.query.issueId;
       if (req.query.userId) filters.userId = req.query.userId;
-      
+
       const logs = await storage.getAuditLogs(filters);
       res.json(logs);
     } catch (error: any) {

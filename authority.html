@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +8,9 @@
   <title>Authority Portal | Civic-Resolve</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body style="visibility: hidden;">
   <!-- Navigation Header -->
   <header class="nav-header">
@@ -16,18 +19,18 @@
         <div class="nav-brand-icon" aria-hidden="true">CR</div>
         <a href="authority.html" class="nav-brand-text">Civic-Resolve</a>
       </div>
-      
+
       <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
         <span class="nav-toggle-bar"></span>
         <span class="nav-toggle-bar"></span>
         <span class="nav-toggle-bar"></span>
       </button>
-      
+
       <ul class="nav-menu">
         <li class="nav-menu-item"><a href="authority.html" class="nav-link active">Authority Portal</a></li>
       </ul>
     </nav>
-    
+
     <!-- Mobile Navigation -->
     <div class="nav-mobile" aria-label="Mobile navigation">
       <ul class="nav-menu">
@@ -40,18 +43,18 @@
   <div class="admin-header-bar">
     <div class="container admin-header-content">
       <div class="admin-user">
-        <div class="admin-avatar">JD</div>
+        <div class="admin-avatar">A</div>
         <div class="admin-user-info">
-          <span class="admin-name">John Doe</span>
-          <span class="admin-role">Roads Department Supervisor</span>
+          <span class="admin-name">Administrator</span>
+          <span class="admin-role">Civic Authority</span>
         </div>
       </div>
       <div class="admin-actions">
         <button class="admin-btn" data-testid="button-notifications">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
           </svg>
-          <span class="notification-badge">3</span>
+          <span class="notification-badge">0</span>
         </button>
         <button class="admin-btn" data-testid="button-logout">Sign Out</button>
       </div>
@@ -72,56 +75,73 @@
   <!-- Main Content -->
   <main class="main-content authority-page">
     <div class="container">
-      
+
       <!-- Quick Stats -->
       <section class="admin-stats">
         <div class="admin-stat-card" data-testid="stat-pending">
           <div class="admin-stat-icon pending">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M12 6v6l4 2"/>
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" />
             </svg>
           </div>
           <div class="admin-stat-content">
-            <span class="admin-stat-value" data-count="8">0</span>
+            <span class="admin-stat-value" id="stat-count-pending" data-count="0">0</span>
             <span class="admin-stat-label">Pending Review</span>
           </div>
         </div>
-        
+
         <div class="admin-stat-card" data-testid="stat-progress">
           <div class="admin-stat-icon progress">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+              <path
+                d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
             </svg>
           </div>
           <div class="admin-stat-content">
-            <span class="admin-stat-value" data-count="12">0</span>
+            <span class="admin-stat-value" id="stat-count-progress" data-count="0">0</span>
             <span class="admin-stat-label">In Progress</span>
           </div>
         </div>
-        
+
         <div class="admin-stat-card" data-testid="stat-overdue">
           <div class="admin-stat-icon overdue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              <path
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
           <div class="admin-stat-content">
-            <span class="admin-stat-value" data-count="2">0</span>
-            <span class="admin-stat-label">SLA Breach</span>
+            <span class="admin-stat-value" id="stat-count-assigned" data-count="0">0</span>
+            <span class="admin-stat-label">Assigned</span>
           </div>
         </div>
-        
+
         <div class="admin-stat-card" data-testid="stat-resolved">
           <div class="admin-stat-icon resolved">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
           <div class="admin-stat-content">
-            <span class="admin-stat-value" data-count="156">0</span>
-            <span class="admin-stat-label">Resolved (Month)</span>
+            <span class="admin-stat-value" id="stat-count-resolved" data-count="0">0</span>
+            <span class="admin-stat-label">Resolved</span>
           </div>
+        </div>
+      </section>
+
+      <!-- Charts Section -->
+      <section class="admin-charts"
+        style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+        <div class="chart-container"
+          style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+          <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: #4b5563;">Issues by Category</h3>
+          <canvas id="chart-category"></canvas>
+        </div>
+        <div class="chart-container"
+          style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+          <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: #4b5563;">Issues by Status</h3>
+          <canvas id="chart-status"></canvas>
         </div>
       </section>
 
@@ -132,13 +152,14 @@
             <label for="filter-search" class="sr-only">Search</label>
             <div class="search-input-wrapper">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"/>
-                <path d="M21 21l-4.35-4.35"/>
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
               </svg>
-              <input type="text" id="filter-search" class="search-input" placeholder="Search by ID, title, or location..." data-testid="input-search">
+              <input type="text" id="filter-search" class="search-input"
+                placeholder="Search by ID, title, or location..." data-testid="input-search">
             </div>
           </div>
-          
+
           <div class="filter-group-inline">
             <label for="filter-category" class="sr-only">Category</label>
             <select id="filter-category" class="filter-select-admin" data-testid="select-category">
@@ -152,7 +173,7 @@
               <option value="signage">Signage</option>
             </select>
           </div>
-          
+
           <div class="filter-group-inline">
             <label for="filter-area" class="sr-only">Area</label>
             <select id="filter-area" class="filter-select-admin" data-testid="select-area">
@@ -165,7 +186,7 @@
               <option value="central">Central</option>
             </select>
           </div>
-          
+
           <div class="filter-group-inline">
             <label for="filter-status" class="sr-only">Status</label>
             <select id="filter-status" class="filter-select-admin" data-testid="select-status">
@@ -177,31 +198,30 @@
               <option value="resolved">Resolved</option>
             </select>
           </div>
-          
+
           <div class="filter-group-inline">
             <label for="filter-sort" class="sr-only">Sort By</label>
             <select id="filter-sort" class="filter-select-admin" data-testid="select-sort">
               <option value="date-desc">Newest First</option>
               <option value="date-asc">Oldest First</option>
-              <option value="sla-asc">SLA (Urgent)</option>
-              <option value="priority-desc">Priority (High)</option>
+              <!-- SLA sorting would require backend logic not currently implemented in filtering -->
             </select>
           </div>
-          
+
           <button class="btn btn-secondary btn-sm" id="btn-reset-filters" data-testid="button-reset">Reset</button>
         </div>
       </section>
 
       <!-- Main Content Grid -->
       <div class="admin-content-grid">
-        
+
         <!-- Complaints Table -->
         <section class="admin-table-section">
           <div class="table-header">
             <h2 class="table-title">Active Complaints</h2>
-            <span class="table-count" id="table-count">Showing 8 of 20 issues</span>
+            <span class="table-count" id="table-count">Loading issues...</span>
           </div>
-          
+
           <div class="table-wrapper">
             <table class="admin-table" id="complaints-table">
               <thead>
@@ -213,7 +233,7 @@
                   <th class="th-sortable" data-sort="category">Category</th>
                   <th class="th-sortable" data-sort="area">Area</th>
                   <th class="th-sortable" data-sort="status">Status</th>
-                  <th class="th-sortable" data-sort="sla">SLA</th>
+                  <th>Date</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -222,16 +242,14 @@
               </tbody>
             </table>
           </div>
-          
-          <!-- Pagination -->
-          <div class="table-pagination">
-            <span class="pagination-info">Page 1 of 3</span>
+
+          <!-- Pagination (Simplifed for now) -->
+          <div class="table-pagination" style="display:none">
+            <span class="pagination-info">Page 1 of 1</span>
             <div class="pagination-controls">
               <button class="pagination-btn" disabled>&laquo; Prev</button>
               <button class="pagination-btn active">1</button>
-              <button class="pagination-btn">2</button>
-              <button class="pagination-btn">3</button>
-              <button class="pagination-btn">Next &raquo;</button>
+              <button class="pagination-btn" disabled>Next &raquo;</button>
             </div>
           </div>
         </section>
@@ -242,14 +260,18 @@
             <h3>Audit Log</h3>
             <span class="audit-badge">Live</span>
           </div>
-          
+
           <div class="audit-list" id="audit-list">
             <!-- Audit entries will be inserted by JS -->
+            <div class="audit-item">
+              <p>Loading audit logs...</p>
+            </div>
           </div>
-          
-          <button class="btn btn-secondary btn-sm audit-load-more" data-testid="button-load-more">Load More</button>
+
+          <button class="btn btn-secondary btn-sm audit-load-more" data-testid="button-load-more"
+            style="display:none">Load More</button>
         </aside>
-        
+
       </div>
 
       <!-- Selected Issue Detail Modal -->
@@ -263,10 +285,10 @@
             </div>
             <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
           </div>
-          
+
           <div class="modal-body-admin">
             <h2 class="modal-issue-title" id="modal-issue-title">Issue Title</h2>
-            
+
             <div class="modal-info-grid">
               <div class="modal-info-item">
                 <span class="modal-info-label">Category</span>
@@ -285,70 +307,66 @@
                 <span class="modal-info-value" id="modal-date">Jan 15, 2024</span>
               </div>
             </div>
-            
+
             <div class="modal-description">
               <h4>Description</h4>
               <p id="modal-description-text">Issue description here...</p>
             </div>
-            
-            <div class="modal-sla">
-              <div class="modal-sla-header">
-                <span>SLA Status</span>
-                <span class="modal-sla-badge" id="modal-sla-badge">On Track</span>
-              </div>
-              <div class="modal-sla-bar">
-                <div class="modal-sla-fill" id="modal-sla-fill" style="width: 40%"></div>
-              </div>
-              <span class="modal-sla-text" id="modal-sla-text">2 of 5 days elapsed</span>
+
+            <div class="modal-sla" style="display:none">
+              <!-- SLA removed for now as it needs backend logic -->
             </div>
-            
+
             <!-- Action Buttons -->
             <div class="modal-actions-admin">
               <button class="btn btn-action btn-acknowledge" id="btn-acknowledge" data-testid="button-acknowledge">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 12l2 2 4-4"/>
+                  <path d="M9 12l2 2 4-4" />
                 </svg>
                 Acknowledge
               </button>
               <button class="btn btn-action btn-assign" id="btn-assign" data-testid="button-assign">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
-                  <circle cx="9" cy="7" r="4"/>
-                  <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
                 </svg>
                 Assign Crew
               </button>
               <button class="btn btn-action btn-resolve" id="btn-resolve" data-testid="button-resolve">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
-                  <path d="M22 4L12 14.01l-3-3"/>
+                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                  <path d="M22 4L12 14.01l-3-3" />
                 </svg>
                 Mark Resolved
               </button>
             </div>
-            
+
             <!-- Assign Crew Form (hidden by default) -->
             <div class="assign-form" id="assign-form" hidden>
               <h4>Assign to Crew</h4>
               <div class="assign-form-row">
                 <select id="assign-crew" class="filter-select-admin">
                   <option value="">Select Crew...</option>
-                  <option value="crew-a">Crew A - Roads Maintenance</option>
-                  <option value="crew-b">Crew B - Utilities</option>
-                  <option value="crew-c">Crew C - Emergency Response</option>
-                  <option value="crew-d">Crew D - Parks & Public Spaces</option>
+                  <option value="Crew A - Roads Maintenance">Crew A - Roads Maintenance</option>
+                  <option value="Crew B - Utilities">Crew B - Utilities</option>
+                  <option value="Crew C - Emergency Response">Crew C - Emergency Response</option>
+                  <option value="Crew D - Parks & Public Spaces">Crew D - Parks & Public Spaces</option>
                 </select>
-                <button class="btn btn-primary btn-sm" id="confirm-assign" data-testid="button-confirm-assign">Confirm</button>
+                <button class="btn btn-primary btn-sm" id="confirm-assign"
+                  data-testid="button-confirm-assign">Confirm</button>
                 <button class="btn btn-secondary btn-sm" id="cancel-assign">Cancel</button>
               </div>
             </div>
-            
+
             <!-- Resolution Form (hidden by default) -->
             <div class="resolution-form" id="resolution-form" hidden>
               <h4>Resolution Details</h4>
-              <textarea id="resolution-notes" class="resolution-textarea" placeholder="Describe the resolution actions taken..."></textarea>
+              <textarea id="resolution-notes" class="resolution-textarea"
+                placeholder="Describe the resolution actions taken..."></textarea>
               <div class="resolution-form-row">
-                <button class="btn btn-primary btn-sm" id="confirm-resolve" data-testid="button-confirm-resolve">Confirm Resolution</button>
+                <button class="btn btn-primary btn-sm" id="confirm-resolve" data-testid="button-confirm-resolve">Confirm
+                  Resolution</button>
                 <button class="btn btn-secondary btn-sm" id="cancel-resolve">Cancel</button>
               </div>
             </div>
@@ -373,11 +391,11 @@
     </div>
   </footer>
 
-  <script src="js/mockData.js"></script>
   <script src="js/statusUtils.js"></script>
   <script src="js/supabase-config-loader.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/authority.js"></script>
   <script src="js/animations.js"></script>
 </body>
+
 </html>
