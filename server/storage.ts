@@ -38,6 +38,36 @@ export interface IStorage {
 }
 
 export class SupabaseStorage implements IStorage {
+  // Helper to convert DB issue (snake_case) to application issue (camelCase)
+  private fromDbIssue(dbIssue: any): Issue {
+    return {
+      ...dbIssue,
+      reportedBy: dbIssue.reported_by,
+      reportedDate: dbIssue.reported_date ? new Date(dbIssue.reported_date) : null,
+      acknowledgedBy: dbIssue.acknowledged_by,
+      acknowledgedDate: dbIssue.acknowledged_date ? new Date(dbIssue.acknowledged_date) : null,
+      assignedTo: dbIssue.assigned_to,
+      assignedDate: dbIssue.assigned_date ? new Date(dbIssue.assigned_date) : null,
+      resolvedDate: dbIssue.resolved_date ? new Date(dbIssue.resolved_date) : null,
+      createdAt: dbIssue.created_at ? new Date(dbIssue.created_at) : null,
+      updatedAt: dbIssue.updated_at ? new Date(dbIssue.updated_at) : null,
+      // Remove snake_case keys if desired, but keeping them doesn't hurt as long as camelCase is present
+    } as Issue;
+  }
+
+  // Helper to convert application issue (camelCase) to DB issue (snake_case)
+  private toDbIssue(issue: InsertIssue): any {
+    const dbIssue: any = { ...issue };
+    
+    // Configurable mapping
+    if (issue.reportedBy) dbIssue.reported_by = issue.reportedBy;
+    
+    // Remove camelCase keys that don't exist in DB to avoid errors if strict
+    delete dbIssue.reportedBy;
+    
+    return dbIssue;
+  }
+
   async getUser(id: string): Promise<User | undefined> {
     if (!supabase) {
       throw new Error("Supabase not configured");
@@ -164,7 +194,7 @@ export class SupabaseStorage implements IStorage {
       return undefined;
     }
     
-    return data as Issue;
+    return this.fromDbIssue(data);
   }
 
   async getIssues(filters?: { status?: string; category?: string; reportedBy?: string }): Promise<Issue[]> {
@@ -181,6 +211,7 @@ export class SupabaseStorage implements IStorage {
       query = query.eq("category", filters.category);
     }
     if (filters?.reportedBy) {
+      // Use snake_case column for filtering
       query = query.eq("reported_by", filters.reportedBy);
     }
     
@@ -190,7 +221,7 @@ export class SupabaseStorage implements IStorage {
       throw new Error(`Failed to get issues: ${error.message}`);
     }
     
-    return (data || []) as Issue[];
+    return (data || []).map(item => this.fromDbIssue(item));
   }
 
   async createIssue(issue: InsertIssue): Promise<Issue> {
@@ -198,9 +229,11 @@ export class SupabaseStorage implements IStorage {
       throw new Error("Supabase not configured");
     }
     
+    const dbIssueData = this.toDbIssue(issue);
+    
     const { data, error } = await supabase
       .from("issues")
-      .insert(issue)
+      .insert(dbIssueData)
       .select()
       .single();
     
@@ -208,7 +241,7 @@ export class SupabaseStorage implements IStorage {
       throw new Error(`Failed to create issue: ${error.message}`);
     }
     
-    return data as Issue;
+    return this.fromDbIssue(data);
   }
 
   async updateIssue(id: string, issue: Partial<Issue>): Promise<Issue | undefined> {
@@ -216,10 +249,18 @@ export class SupabaseStorage implements IStorage {
       throw new Error("Supabase not configured");
     }
     
+    // Partial update mapping
+    const updates: any = { ...issue };
+    if (issue.reportedBy) {
+      updates.reported_by = issue.reportedBy;
+      delete updates.reportedBy;
+    }
+    // Remove other camelCase keys if they exist in partial update
+    
     const { data, error } = await supabase
       .from("issues")
       .update({
-        ...issue,
+        ...updates,
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)
@@ -230,7 +271,7 @@ export class SupabaseStorage implements IStorage {
       return undefined;
     }
     
-    return data as Issue;
+    return this.fromDbIssue(data);
   }
 
   async deleteIssue(id: string): Promise<boolean> {
@@ -269,9 +310,19 @@ export class SupabaseStorage implements IStorage {
       throw new Error("Supabase not configured");
     }
     
+    const dbEntry: any = { ...entry };
+    if (entry.issueId) {
+        dbEntry.issue_id = entry.issueId;
+        delete dbEntry.issueId;
+    }
+     if (entry.createdBy) {
+        dbEntry.created_by = entry.createdBy;
+        delete dbEntry.createdBy;
+    }
+
     const { data, error } = await supabase
       .from("timeline")
-      .insert(entry)
+      .insert(dbEntry)
       .select()
       .single();
     
@@ -310,9 +361,19 @@ export class SupabaseStorage implements IStorage {
       throw new Error("Supabase not configured");
     }
     
+    const dbEntry: any = { ...entry };
+    if (entry.issueId) {
+        dbEntry.issue_id = entry.issueId;
+        delete dbEntry.issueId;
+    }
+     if (entry.userId) {
+        dbEntry.user_id = entry.userId;
+        delete dbEntry.userId;
+    }
+
     const { data, error } = await supabase
       .from("audit_log")
-      .insert(entry)
+      .insert(dbEntry)
       .select()
       .single();
     
