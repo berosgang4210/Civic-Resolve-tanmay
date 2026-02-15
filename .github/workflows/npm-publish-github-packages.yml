@@ -1,36 +1,62 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
-# For more information see: https://docs.github.com/en/actions/publishing-packages/publishing-nodejs-packages
+# ==============================
+# Website CI Workflow
+# ==============================
+# This workflow runs automatically when:
+# 1. Code is pushed to the main branch
+# 2. A pull request is opened targeting main
+# It ensures the project builds correctly
+# and checks for errors before merging/deploying.
 
-name: Node.js Package
+name: Website CI
 
+# Trigger conditions
 on:
-  release:
-    types: [created]
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
-  build:
+  build-and-test:
+    # Use latest Ubuntu runner
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm ci
-      - run: npm test
 
-  publish-gpr:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Step 1: Checkout repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node.js environment
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-          registry-url: https://npm.pkg.github.com/
-      - run: npm ci
-      - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          node-version: 20       # Use Node.js version 20
+          cache: 'npm'           # Cache npm dependencies for faster builds
+
+      # Step 3: Install dependencies cleanly
+      - name: Install dependencies
+        run: npm ci              # Faster and safer install for CI
+
+      # Step 4: Run linter (if script exists)
+      - name: Run lint
+        run: npm run lint --if-present
+
+      # Step 5: Run TypeScript type checking (if script exists)
+      - name: Run type-check
+        run: npm run type-check --if-present
+
+      # Step 6: Run tests (if available)
+      - name: Run tests
+        run: npm test --if-present
+
+      # Step 7: Build the production version of the website
+      - name: Build project
+        run: npm run build
+
+      # Step 8: Upload build files as artifact
+      # This allows inspection of the build output
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-files
+          path: dist   # Change this if your build folder is different
