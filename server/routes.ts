@@ -15,7 +15,7 @@ export async function registerRoutes(
   app.use("/assets", express.static(path.join(rootDir, "assets")));
 
   // Serve static HTML pages
-  const staticPages = ["index.html", "report.html", "map.html", "dashboard.html", "authority.html", "login.html", "signup.html", "forgot-password.html", "reset-password.html"];
+  const staticPages = ["index.html", "report.html", "map.html", "dashboard.html", "authority.html", "worker.html", "login.html", "signup.html", "forgot-password.html", "reset-password.html"];
 
   staticPages.forEach(page => {
     const route = page === "index.html" ? "/" : `/${page.replace(".html", "")}`;
@@ -223,6 +223,105 @@ export async function registerRoutes(
     try {
       const log = await storage.createAuditLog(req.body);
       res.status(201).json(log);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Worker routes
+  app.get("/api/workers", async (_req, res) => {
+    try {
+      const workers = await storage.getWorkers();
+      res.json(workers);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/workers/:id", async (req, res) => {
+    try {
+      const worker = await storage.getWorker(req.params.id);
+      if (!worker) {
+        return res.status(404).json({ error: "Worker not found" });
+      }
+      res.json(worker);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/workers/authenticate", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email and password required" });
+      }
+
+      const worker = await storage.authenticateWorker(email, password);
+      if (!worker) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      res.json(worker);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/workers/:id/assignments", async (req, res) => {
+    try {
+      const assignments = await storage.getWorkAssignmentsByWorker(req.params.id);
+      res.json(assignments);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Work Assignment routes
+  app.get("/api/work-assignments", async (req, res) => {
+    try {
+      if (req.query.workerId) {
+        const assignments = await storage.getWorkAssignmentsByWorker(req.query.workerId as string);
+        return res.json(assignments);
+      }
+      if (req.query.issueId) {
+        const assignments = await storage.getWorkAssignmentsByIssue(req.query.issueId as string);
+        return res.json(assignments);
+      }
+      res.status(400).json({ error: "workerId or issueId query parameter required" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/work-assignments/:id", async (req, res) => {
+    try {
+      const assignment = await storage.getWorkAssignment(req.params.id);
+      if (!assignment) {
+        return res.status(404).json({ error: "Work assignment not found" });
+      }
+      res.json(assignment);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/work-assignments", async (req, res) => {
+    try {
+      const assignment = await storage.createWorkAssignment(req.body);
+      res.status(201).json(assignment);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/work-assignments/:id", async (req, res) => {
+    try {
+      const assignment = await storage.updateWorkAssignment(req.params.id, req.body);
+      if (!assignment) {
+        return res.status(404).json({ error: "Work assignment not found" });
+      }
+      res.json(assignment);
     } catch (error: any) {
       res.status(400).json({ error: error.message });
     }

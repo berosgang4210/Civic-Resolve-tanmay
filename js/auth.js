@@ -12,6 +12,7 @@ const CivicAuth = (function () {
     'report.html', 'report',
     'map.html', 'map',
     'authority.html', 'authority',
+    'worker.html', 'worker',
     'forgot-password.html', 'forgot-password',
     'reset-password.html', 'reset-password',
     'index.html', ''
@@ -221,6 +222,47 @@ const CivicAuth = (function () {
       setLoading(true);
 
       try {
+        // Check if this is a worker login (predefined worker emails)
+        const workerEmails = ['worker1@gmail.com', 'worker2@gmail.com', 'worker3@gmail.com'];
+        const isWorkerEmail = workerEmails.includes(email.toLowerCase());
+
+        if (isWorkerEmail) {
+          // Worker authentication flow - query Supabase workers table directly
+          if (password !== '12345678') {
+            setLoading(false);
+            showError('password', 'Incorrect email or password');
+            return;
+          }
+
+          const { data: workerData, error: workerError } = await supabaseClient
+            .from('workers')
+            .select('*')
+            .eq('email', email.toLowerCase())
+            .single();
+
+          if (workerError || !workerData) {
+            setLoading(false);
+            showError('password', 'Incorrect email or password');
+            return;
+          }
+
+          const sessionData = {
+            id: workerData.id,
+            userId: workerData.id,
+            workerId: workerData.id,
+            email: workerData.email,
+            name: workerData.name,
+            role: 'worker',
+            createdAt: new Date().toISOString(),
+            remember: remember
+          };
+
+          saveSessionToStorage(sessionData);
+          redirectAfterAuth('worker');
+          return;
+        }
+
+        // Regular user authentication via Supabase
         const { data, error } = await supabaseClient.auth.signInWithPassword({
           email: email.toLowerCase(),
           password: password,
@@ -624,6 +666,15 @@ const CivicAuth = (function () {
       return;
     }
 
+    // Worker portal is only accessible to worker role
+    if (currentPage === 'worker.html' || currentPage === 'worker') {
+      if (!session || session.role !== 'worker') {
+        document.body.style.visibility = 'hidden';
+        window.location.replace(session ? 'dashboard.html' : 'login.html');
+        return;
+      }
+    }
+
     // Authority portal is only accessible to authority role users seeking the specific admin email
     if (currentPage === 'authority.html' || currentPage === 'authority') {
       const allowedAdminEmail = 'tanmay365210mogabeera@gmail.com';
@@ -631,6 +682,17 @@ const CivicAuth = (function () {
         // Hide page content immediately
         document.body.style.visibility = 'hidden';
         window.location.replace(session ? 'dashboard.html' : 'login.html');
+        return;
+      }
+    }
+
+    // Worker users can ONLY access worker portal - redirect them if on other pages
+    if (session && session.role === 'worker') {
+      const workerOnlyPage = 'worker.html';
+      const allowedForWorker = ['worker.html', 'worker', 'login.html', 'login'];
+      if (!allowedForWorker.includes(currentPage)) {
+        document.body.style.visibility = 'hidden';
+        window.location.replace(workerOnlyPage);
         return;
       }
     }
@@ -801,6 +863,8 @@ const CivicAuth = (function () {
 
       if (role === 'authority') {
         window.location.replace('authority.html');
+      } else if (role === 'worker') {
+        window.location.replace('worker.html');
       } else {
         window.location.replace('dashboard.html');
       }

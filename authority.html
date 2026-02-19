@@ -325,13 +325,13 @@
                 </svg>
                 Acknowledge
               </button>
-              <button class="btn btn-action btn-assign" id="btn-assign" data-testid="button-assign">
+              <button class="btn btn-action btn-assign" id="btn-assign-worker" data-testid="button-assign-worker">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
                   <circle cx="9" cy="7" r="4" />
                   <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
                 </svg>
-                Assign Crew
+                Assign Worker
               </button>
               <button class="btn btn-action btn-resolve" id="btn-resolve" data-testid="button-resolve">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -342,20 +342,17 @@
               </button>
             </div>
 
-            <!-- Assign Crew Form (hidden by default) -->
-            <div class="assign-form" id="assign-form" hidden>
-              <h4>Assign to Crew</h4>
+            <!-- Assign Worker Form (hidden by default) -->
+            <div class="assign-form" id="assign-worker-form" hidden>
+              <h4>Assign to Worker</h4>
               <div class="assign-form-row">
-                <select id="assign-crew" class="filter-select-admin">
-                  <option value="">Select Crew...</option>
-                  <option value="Crew A - Roads Maintenance">Crew A - Roads Maintenance</option>
-                  <option value="Crew B - Utilities">Crew B - Utilities</option>
-                  <option value="Crew C - Emergency Response">Crew C - Emergency Response</option>
-                  <option value="Crew D - Parks & Public Spaces">Crew D - Parks & Public Spaces</option>
+                <select id="assign-worker" class="filter-select-admin">
+                  <option value="">Select Worker...</option>
+                  <!-- Workers will be loaded dynamically -->
                 </select>
-                <button class="btn btn-primary btn-sm" id="confirm-assign"
-                  data-testid="button-confirm-assign">Confirm</button>
-                <button class="btn btn-secondary btn-sm" id="cancel-assign">Cancel</button>
+                <button class="btn btn-primary btn-sm" id="confirm-assign-worker"
+                  data-testid="button-confirm-assign-worker">Assign</button>
+                <button class="btn btn-secondary btn-sm" id="cancel-assign-worker">Cancel</button>
               </div>
             </div>
 

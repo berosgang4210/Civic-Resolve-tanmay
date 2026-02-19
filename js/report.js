@@ -3,7 +3,7 @@
  * Handles report form interactions and UI simulations
  */
 
-(function() {
+(function () {
   'use strict';
 
   // Wait for DOM and GSAP
@@ -11,7 +11,7 @@
     if (typeof gsap === 'undefined') {
       console.warn('GSAP not loaded');
     }
-    
+
     initCategorySelection();
     initIdentitySelection();
     initMapIntegration();
@@ -28,22 +28,22 @@
    */
   function initCategorySelection() {
     const categoryCards = document.querySelectorAll('.category-card');
-    
+
     categoryCards.forEach(card => {
-      card.addEventListener('click', function() {
+      card.addEventListener('click', function () {
         // Remove selection from all
         categoryCards.forEach(c => c.classList.remove('selected'));
         // Add selection to clicked
         this.classList.add('selected');
-        
+
         // Animate selection
         if (typeof gsap !== 'undefined') {
-          gsap.fromTo(this, 
+          gsap.fromTo(this,
             { scale: 0.95 },
             { scale: 1, duration: 0.3, ease: 'back.out(1.7)' }
           );
         }
-        
+
         // Update progress
         updateProgress(1, true);
       });
@@ -55,20 +55,20 @@
    */
   function initIdentitySelection() {
     const identityCards = document.querySelectorAll('.identity-card');
-    
+
     identityCards.forEach(card => {
-      card.addEventListener('click', function() {
+      card.addEventListener('click', function () {
         if (this.classList.contains('locked')) {
           // Show locked notification
           showNotification('Verified Resident requires address verification. Coming soon!', 'info');
           return;
         }
-        
+
         // Remove selection from all
         identityCards.forEach(c => c.classList.remove('selected'));
         // Add selection to clicked
         this.classList.add('selected');
-        
+
         // Animate
         if (typeof gsap !== 'undefined') {
           gsap.fromTo(this.querySelector('.identity-check'),
@@ -76,7 +76,7 @@
             { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(2)' }
           );
         }
-        
+
         updateProgress(2, true);
       });
     });
@@ -136,7 +136,7 @@
     }
 
     // When user clicks on map, move marker and update address text
-    map.on('click', function(e) {
+    map.on('click', function (e) {
       const { lat, lng } = e.latlng;
       marker.setLatLng(e.latlng);
       const addressText = mockReverseGeocode(lat, lng, addressInput ? addressInput.value : '');
@@ -146,7 +146,7 @@
     });
 
     // When user drags marker, keep text box in sync
-    marker.on('moveend', function(e) {
+    marker.on('moveend', function (e) {
       const { lat, lng } = e.target.getLatLng();
       const addressText = mockReverseGeocode(lat, lng, addressInput ? addressInput.value : '');
       updateLocationDisplay(lat, lng, addressText);
@@ -156,7 +156,7 @@
 
     // When user edits address, nudge marker (simple mock geocode)
     if (addressInput) {
-      addressInput.addEventListener('change', function() {
+      addressInput.addEventListener('change', function () {
         const text = this.value || '';
         const target = mockGeocode(text, defaultCenter);
         marker.setLatLng(target);
@@ -170,7 +170,7 @@
     // Map controls visual feedback only (buttons still look/behave same)
     const mapControls = document.querySelectorAll('.map-control-btn');
     mapControls.forEach(btn => {
-      btn.addEventListener('click', function(e) {
+      btn.addEventListener('click', function (e) {
         e.stopPropagation();
 
         if (this.title === 'Zoom in') {
@@ -193,7 +193,7 @@
     // Close boundary warning
     const warningClose = document.querySelector('.warning-close');
     if (warningClose && boundaryWarning) {
-      warningClose.addEventListener('click', function() {
+      warningClose.addEventListener('click', function () {
         boundaryWarning.classList.remove('visible');
       });
     }
@@ -307,23 +307,23 @@
     const uploadArea = document.getElementById('upload-area');
     const fileInput = document.getElementById('photo-upload');
     const previewArea = document.getElementById('upload-preview');
-    
+
     if (!uploadArea || !fileInput) return;
-    
+
     // Click to upload
     uploadArea.addEventListener('click', () => fileInput.click());
-    
+
     // Drag and drop visual feedback
-    uploadArea.addEventListener('dragover', function(e) {
+    uploadArea.addEventListener('dragover', function (e) {
       e.preventDefault();
       this.classList.add('dragover');
     });
-    
-    uploadArea.addEventListener('dragleave', function() {
+
+    uploadArea.addEventListener('dragleave', function () {
       this.classList.remove('dragover');
     });
-    
-    uploadArea.addEventListener('drop', function(e) {
+
+    uploadArea.addEventListener('drop', function (e) {
       e.preventDefault();
       this.classList.remove('dragover');
       const files = e.dataTransfer?.files;
@@ -331,19 +331,19 @@
         handleSelectedFiles(files);
       }
     });
-    
+
     // File input change
-    fileInput.addEventListener('change', function() {
+    fileInput.addEventListener('change', function () {
       if (this.files && this.files.length > 0) {
         handleSelectedFiles(this.files);
         // Allow selecting the same file again
         this.value = '';
       }
     });
-    
+
     // Remove preview
     if (previewArea) {
-      previewArea.addEventListener('click', function(e) {
+      previewArea.addEventListener('click', function (e) {
         if (e.target.classList.contains('preview-remove')) {
           const item = e.target.closest('.preview-item');
           if (item && typeof gsap !== 'undefined') {
@@ -390,7 +390,7 @@
       previewArea.appendChild(item);
 
       const reader = new FileReader();
-      reader.onload = function(ev) {
+      reader.onload = function (ev) {
         imageDiv.style.backgroundImage = `url('${ev.target.result}')`;
         imageDiv.style.backgroundSize = 'cover';
         imageDiv.style.backgroundPosition = 'center';
@@ -415,12 +415,12 @@
    */
   function initUrgencySelector() {
     const urgencyOptions = document.querySelectorAll('.urgency-option');
-    
+
     urgencyOptions.forEach(option => {
-      option.addEventListener('click', function() {
+      option.addEventListener('click', function () {
         urgencyOptions.forEach(o => o.classList.remove('selected'));
         this.classList.add('selected');
-        
+
         if (typeof gsap !== 'undefined') {
           gsap.fromTo(this.querySelector('.urgency-dot'),
             { scale: 1.5 },
@@ -437,13 +437,13 @@
   function initCharacterCounter() {
     const textarea = document.getElementById('issue-description');
     const counter = document.getElementById('char-count');
-    
+
     if (!textarea || !counter) return;
-    
-    textarea.addEventListener('input', function() {
+
+    textarea.addEventListener('input', function () {
       const count = this.value.length;
       counter.textContent = count;
-      
+
       if (count > 900) {
         counter.style.color = 'var(--color-warning)';
       } else if (count > 1000) {
@@ -462,12 +462,12 @@
     const submitBtn = document.getElementById('submit-btn');
     const modal = document.getElementById('success-modal');
     const closeModalBtn = document.getElementById('close-modal');
-    
+
     if (!form || !submitBtn || !modal) return;
-    
-    form.addEventListener('submit', function(e) {
+
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
-      
+
       // Check if user is authenticated
       const session = window.CivicAuth?.getSession?.();
       if (!session) {
@@ -479,18 +479,18 @@
           category: document.querySelector('.category-card.selected')?.dataset.category,
           address: document.getElementById('location-address')?.value,
         }));
-        
+
         // Redirect to login
         sessionStorage.setItem('civic_redirect', 'report.html');
         window.location.replace('login.html');
         return;
       }
-      
+
       // Show loading state
       submitBtn.disabled = true;
       submitBtn.querySelector('.btn-text').hidden = true;
       submitBtn.querySelector('.btn-loader').hidden = false;
-      
+
       // Get form data
       const titleInput = document.getElementById('issue-title');
       const descInput = document.getElementById('issue-description');
@@ -536,14 +536,14 @@
           submitBtn.disabled = false;
           submitBtn.querySelector('.btn-text').hidden = false;
           submitBtn.querySelector('.btn-loader').hidden = true;
-          
+
           // Display tracking number (use issue ID)
           const trackingDisplay = issue.id || 'N/A';
           document.getElementById('tracking-number').textContent = trackingDisplay;
-          
+
           // Show success modal
           showSuccessModal();
-          
+
           updateProgress(4, true);
         })
         .catch((err) => {
@@ -554,21 +554,21 @@
           showNotification('Failed to submit issue. Please try again.', 'error');
         });
     });
-    
+
     // Close modal
     if (closeModalBtn) {
       closeModalBtn.addEventListener('click', hideSuccessModal);
     }
-    
+
     // Close on overlay click
-    modal.addEventListener('click', function(e) {
+    modal.addEventListener('click', function (e) {
       if (e.target === this) {
         hideSuccessModal();
       }
     });
-    
+
     // Close on Escape
-    document.addEventListener('keydown', function(e) {
+    document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !modal.hidden) {
         hideSuccessModal();
       }
@@ -578,31 +578,31 @@
   function showSuccessModal() {
     const modal = document.getElementById('success-modal');
     if (!modal) return;
-    
+
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    
+
     if (typeof gsap !== 'undefined') {
       const tl = gsap.timeline();
-      
+
       tl.fromTo(modal,
         { opacity: 0 },
         { opacity: 1, duration: 0.3 }
       );
-      
+
       tl.fromTo('.modal-content',
         { opacity: 0, scale: 0.9, y: 20 },
         { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'back.out(1.7)' },
         '-=0.1'
       );
-      
+
       // Animate checkmark
       tl.fromTo('.success-circle',
         { scale: 0 },
         { scale: 1, duration: 0.5, ease: 'back.out(2)' },
         '-=0.2'
       );
-      
+
       tl.fromTo('.checkmark-check',
         { strokeDashoffset: 50 },
         { strokeDashoffset: 0, duration: 0.5, ease: 'power2.out' },
@@ -619,50 +619,54 @@
       throw new Error('User not authenticated');
     }
 
+    if (!window.supabaseClient) {
+      throw new Error('Supabase client not initialized');
+    }
+
+    // Extract area from coordinates or address
+    const area = extractAreaFromLocation(lat, lng, address);
+
     const issueData = {
       title: title || 'Reported civic issue',
       description: description,
       category: category || 'roads',
       status: 'submitted',
       priority: priority === 'critical' ? 'critical' : priority,
+      area: area, // Add area field!
       location: {
         address: address,
         lat: lat,
         lng: lng
       },
-      reportedBy: session.userId
+      reported_by: session.userId,
+      reported_date: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
 
     try {
-      const response = await fetch('/api/issues', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(issueData)
-      });
+      // Create issue in Supabase
+      const { data: issue, error: issueError } = await window.supabaseClient
+        .from('issues')
+        .insert(issueData)
+        .select()
+        .single();
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-        throw new Error(errorData.error || 'Failed to save issue');
+      if (issueError) {
+        throw new Error(issueError.message || 'Failed to save issue');
       }
 
-      const issue = await response.json();
-      
       // Create initial timeline entry
       try {
-        await fetch('/api/timeline', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            issueId: issue.id,
+        await window.supabaseClient
+          .from('timeline')
+          .insert({
+            issue_id: issue.id,
             status: 'submitted',
             note: 'Issue reported by citizen',
-            createdBy: session.userId
-          })
-        });
+            created_by: session.userId,
+            created_at: new Date().toISOString()
+          });
       } catch (timelineErr) {
         console.warn('Failed to create timeline entry:', timelineErr);
       }
@@ -674,10 +678,47 @@
     }
   }
 
+  /**
+   * Extract area/zone from coordinates
+   * Simple logic based on lat/lng to determine Delhi zones
+   */
+  function extractAreaFromLocation(lat, lng, address) {
+    // Try to extract from address first
+    const addressLower = address.toLowerCase();
+
+    // Check for explicit zone mentions in address
+    if (addressLower.includes('downtown') || addressLower.includes('connaught')) return 'downtown';
+    if (addressLower.includes('north') || addressLower.includes('rohini') || addressLower.includes('model town')) return 'north';
+    if (addressLower.includes('south') || addressLower.includes('hauz khas') || addressLower.includes('saket')) return 'south';
+    if (addressLower.includes('east') || addressLower.includes('preet vihar') || addressLower.includes('mayur vihar')) return 'east';
+    if (addressLower.includes('west') || addressLower.includes('rajouri') || addressLower.includes('janakpuri')) return 'west';
+    if (addressLower.includes('central') || addressLower.includes('delhi')) return 'central';
+
+    // Fallback: Use coordinates to determine zone (Delhi-centric)
+    // Delhi center is approximately at 28.6139, 77.2090
+    const centerLat = 28.6139;
+    const centerLng = 77.2090;
+
+    // Simple quadrant-based logic
+    if (Math.abs(lat - centerLat) < 0.05 && Math.abs(lng - centerLng) < 0.05) {
+      return 'central'; // Close to center
+    } else if (lat > centerLat + 0.05) {
+      return 'north';
+    } else if (lat < centerLat - 0.05) {
+      return 'south';
+    } else if (lng > centerLng + 0.05) {
+      return 'east';
+    } else if (lng < centerLng - 0.05) {
+      return 'west';
+    }
+
+    return 'central'; // Default fallback
+  }
+
   function hideSuccessModal() {
     const modal = document.getElementById('success-modal');
     if (!modal) return;
-    
+
     if (typeof gsap !== 'undefined') {
       gsap.to(modal, {
         opacity: 0,
@@ -698,10 +739,10 @@
    */
   function updateProgress(step, completed) {
     const steps = document.querySelectorAll('.progress-step');
-    
+
     steps.forEach((s, index) => {
       const stepNum = parseInt(s.dataset.step);
-      
+
       if (stepNum < step) {
         s.classList.add('completed');
         s.classList.remove('active');
@@ -719,9 +760,9 @@
    */
   function initScrollReveal() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-    
+
     gsap.registerPlugin(ScrollTrigger);
-    
+
     gsap.utils.toArray('.report-section[data-scroll-reveal]').forEach(section => {
       gsap.fromTo(section,
         { opacity: 0, y: 30 },
@@ -745,11 +786,11 @@
    */
   function initNearbyIssues() {
     const subscribeButtons = document.querySelectorAll('.btn-subscribe');
-    
+
     subscribeButtons.forEach(btn => {
-      btn.addEventListener('click', function() {
+      btn.addEventListener('click', function () {
         const wasSubscribed = this.classList.contains('subscribed');
-        
+
         if (wasSubscribed) {
           this.classList.remove('subscribed');
           this.innerHTML = `
@@ -769,7 +810,7 @@
           `;
           showNotification('You will receive updates for this issue', 'success');
         }
-        
+
         if (typeof gsap !== 'undefined') {
           gsap.fromTo(this,
             { scale: 0.95 },
@@ -787,18 +828,18 @@
     // Remove existing
     const existing = document.querySelector('.toast-notification');
     if (existing) existing.remove();
-    
+
     const toast = document.createElement('div');
     toast.className = `toast-notification toast-${type}`;
     toast.textContent = message;
     document.body.appendChild(toast);
-    
+
     if (typeof gsap !== 'undefined') {
       gsap.fromTo(toast,
         { opacity: 0, y: 20, x: '-50%' },
         { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }
       );
-      
+
       gsap.to(toast, {
         opacity: 0,
         y: -20,

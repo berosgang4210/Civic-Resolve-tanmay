@@ -11,12 +11,14 @@
   let allIssues = [];
   let selectedIssue = null;
   let charts = { category: null, status: null };
+  let workers = []; // Store available workers
 
   /**
    * Initialize authority portal
    */
   async function init() {
     await fetchIssues();
+    await fetchWorkers(); // Load available workers
     renderAuditLog(); // Initial load of audit logs
 
     initFilters();
@@ -26,6 +28,49 @@
     // Poll for new data every 30 seconds
     setInterval(fetchIssues, 30000);
     setInterval(renderAuditLog, 60000);
+  }
+
+  /**
+   * Fetch workers from Supabase
+   */
+  async function fetchWorkers() {
+    try {
+      if (!window.supabaseClient) {
+        console.error('Supabase client not available');
+        return;
+      }
+
+      const { data, error } = await window.supabaseClient
+        .from('workers')
+        .select('*')
+        .eq('status', 'active')
+        .order('name');
+
+      if (error) throw error;
+
+      workers = data || [];
+      populateWorkerDropdown();
+    } catch (error) {
+      console.error('Error fetching workers:', error);
+    }
+  }
+
+  /**
+   * Populate worker dropdown in modal
+   */
+  function populateWorkerDropdown() {
+    const dropdown = document.getElementById('assign-worker');
+    if (!dropdown) return;
+
+    // Clear existing options except the first one
+    dropdown.innerHTML = '<option value="">Select Worker...</option>';
+
+    workers.forEach(worker => {
+      const option = document.createElement('option');
+      option.value = worker.id;
+      option.textContent = worker.name || worker.email;
+      dropdown.appendChild(option);
+    });
   }
 
   /**
@@ -399,9 +444,9 @@
 
     // Action buttons
     const btnAcknowledge = document.getElementById('btn-acknowledge');
-    const btnAssign = document.getElementById('btn-assign');
+    const btnAssignWorker = document.getElementById('btn-assign-worker');
     const btnResolve = document.getElementById('btn-resolve');
-    const assignForm = document.getElementById('assign-form');
+    const assignWorkerForm = document.getElementById('assign-worker-form');
     const resolutionForm = document.getElementById('resolution-form');
 
     if (btnAcknowledge) {
@@ -412,9 +457,9 @@
       });
     }
 
-    if (btnAssign) {
-      btnAssign.addEventListener('click', () => {
-        if (assignForm) assignForm.hidden = false;
+    if (btnAssignWorker) {
+      btnAssignWorker.addEventListener('click', () => {
+        if (assignWorkerForm) assignWorkerForm.hidden = false;
         if (resolutionForm) resolutionForm.hidden = true;
       });
     }
@@ -422,29 +467,29 @@
     if (btnResolve) {
       btnResolve.addEventListener('click', () => {
         if (resolutionForm) resolutionForm.hidden = false;
-        if (assignForm) assignForm.hidden = true;
+        if (assignWorkerForm) assignWorkerForm.hidden = true;
       });
     }
 
     // Cancel buttons
-    document.getElementById('cancel-assign')?.addEventListener('click', () => {
-      assignForm.hidden = true;
+    document.getElementById('cancel-assign-worker')?.addEventListener('click', () => {
+      assignWorkerForm.hidden = true;
     });
 
     document.getElementById('cancel-resolve')?.addEventListener('click', () => {
       resolutionForm.hidden = true;
     });
 
-    // Confirm assign
-    document.getElementById('confirm-assign')?.addEventListener('click', () => {
-      const crew = document.getElementById('assign-crew')?.value;
-      if (!crew) {
-        showNotification('Please select a crew', 'warning');
+    // Confirm assign worker
+    document.getElementById('confirm-assign-worker')?.addEventListener('click', async () => {
+      const workerId = document.getElementById('assign-worker')?.value;
+      if (!workerId) {
+        showNotification('Please select a worker', 'warning');
         return;
       }
       if (selectedIssue) {
-        updateIssueStatus(selectedIssue.id, 'assigned', `Assigned to ${crew}`, { assignedTo: crew });
-        assignForm.hidden = true;
+        await assignIssueToWorker(selectedIssue.id, workerId);
+        assignWorkerForm.hidden = true;
       }
     });
 
@@ -506,6 +551,68 @@
     }
   }
 
+  /**
+   * Assign Issue to Worker using Supabase
+   */
+  async function assignIssueToWorker(issueId, workerId) {
+    try {
+      if (!window.supabaseClient) {
+        throw new Error('Supabase client not available');
+      }
+
+      // 1. Create work assignment
+      const { data: assignment, error: assignError } = await window.supabaseClient
+        .from('work_assignments')
+        .insert({
+          issue_id: issueId,
+          worker_id: workerId,
+          assigned_by: null, // TODO: use actual admin ID
+          status: 'assigned',
+          assigned_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (assignError) throw assignError;
+
+      // 2. Update issue status to assigned
+      const { error: updateError } = await window.supabaseClient
+        .from('issues')
+        .update({
+          status: 'assigned',
+          assigned_worker_id: workerId,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', issueId);
+
+      if (updateError) throw updateError;
+
+      // 3. Add audit log
+      const worker = workers.find(w => w.id === workerId);
+      const workerName = worker ? worker.name : 'Worker';
+
+      await window.supabaseClient
+        .from('audit_log')
+        .insert({
+          action: 'Assigned',
+          issue_id: issueId,
+          user_id: 'admin', // TODO: use actual admin ID
+          details: `Assigned to ${workerName}`,
+          created_at: new Date().toISOString()
+        });
+
+      showNotification(`Issue assigned to ${workerName}!`, 'success');
+      await fetchIssues(); // Refresh table
+
+      // Close modal
+      closeModal();
+
+    } catch (error) {
+      console.error('Worker assignment failed:', error);
+      showNotification('Failed to assign worker', 'error');
+    }
+  }
+
   function capitalize(s) {
     if (!s) return '';
     return s.charAt(0).toUpperCase() + s.slice(1);
@@ -531,10 +638,16 @@
     updateModalStatus();
 
     // Reset forms
-    document.getElementById('assign-form').hidden = true;
-    document.getElementById('resolution-form').hidden = true;
-    document.getElementById('assign-crew').value = issue.assignedTo || '';
-    document.getElementById('resolution-notes').value = '';
+    const assignWorkerForm = document.getElementById('assign-worker-form');
+    const resolutionForm = document.getElementById('resolution-form');
+    if (assignWorkerForm) assignWorkerForm.hidden = true;
+    if (resolutionForm) resolutionForm.hidden = true;
+
+    const assignWorkerSelect = document.getElementById('assign-worker');
+    if (assignWorkerSelect) assignWorkerSelect.value = issue.assigned_worker_id || '';
+
+    const resolutionNotes = document.getElementById('resolution-notes');
+    if (resolutionNotes) resolutionNotes.value = '';
 
     // Show modal
     modal.hidden = false;
@@ -631,6 +744,7 @@
       assigned: 'status-assigned',
       progress: 'status-in-progress',
       'in-progress': 'status-in-progress',
+      completed: 'status-completed',
       resolved: 'status-resolved',
       rejected: 'status-rejected'
     };
@@ -682,6 +796,7 @@
       assigned: 'Assigned',
       'in-progress': 'In Progress',
       progress: 'In Progress',
+      completed: 'Completed',
       resolved: 'Resolved'
     };
     return labels[status] || status;

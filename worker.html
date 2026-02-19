@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Worker portal for managing assigned civic issues on Civic-Resolve">
+    <title>Worker Portal | Civic-Resolve</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+
+<body style="visibility: hidden;">
+    <!-- Navigation Header -->
+    <header class="nav-header">
+        <nav class="nav-container" role="navigation" aria-label="Main navigation">
+            <div class="nav-brand">
+                <div class="nav-brand-icon" aria-hidden="true">CR</div>
+                <a href="worker.html" class="nav-brand-text">Civic-Resolve</a>
+            </div>
+
+            <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+            </button>
+
+            <ul class="nav-menu">
+                <li class="nav-menu-item"><a href="worker.html" class="nav-link active">Worker Portal</a></li>
+            </ul>
+        </nav>
+
+        <!-- Mobile Navigation -->
+        <div class="nav-mobile" aria-label="Mobile navigation">
+            <ul class="nav-menu">
+                <li class="nav-menu-item"><a href="worker.html" class="nav-link active">Worker Portal</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- Worker Header Bar -->
+    <div class="admin-header-bar">
+        <div class="container admin-header-content">
+            <div class="admin-user">
+                <div class="admin-avatar">W</div>
+                <div class="admin-user-info">
+                    <span class="admin-name" id="worker-name">Worker</span>
+                    <span class="admin-role">Field Worker</span>
+                </div>
+            </div>
+            <div class="admin-actions">
+                <button class="admin-btn" data-testid="button-notifications">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
+                    </svg>
+                    <span class="notification-badge" id="notification-count">0</span>
+                </button>
+                <button class="admin-btn" data-testid="button-logout">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <section class="page-header page-header-admin">
+        <div class="page-header-content">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <span aria-current="page">Worker Portal</span>
+            </nav>
+            <h1 class="page-title">My Work Assignments</h1>
+            <p class="page-subtitle">View and manage your assigned civic issues</p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content authority-page">
+        <div class="container">
+
+            <!-- Quick Stats -->
+            <section class="admin-stats">
+                <div class="admin-stat-card" data-testid="stat-assigned">
+                    <div class="admin-stat-icon assigned">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                    </div>
+                    <div class="admin-stat-content">
+                        <span class="admin-stat-value" id="stat-count-assigned" data-count="0">0</span>
+                        <span class="admin-stat-label">Assigned to Me</span>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card" data-testid="stat-progress">
+                    <div class="admin-stat-icon progress">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+                        </svg>
+                    </div>
+                    <div class="admin-stat-content">
+                        <span class="admin-stat-value" id="stat-count-progress" data-count="0">0</span>
+                        <span class="admin-stat-label">In Progress</span>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card" data-testid="stat-completed">
+                    <div class="admin-stat-icon resolved">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="admin-stat-content">
+                        <span class="admin-stat-value" id="stat-count-completed" data-count="0">0</span>
+                        <span class="admin-stat-label">Completed Today</span>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card" data-testid="stat-total">
+                    <div class="admin-stat-icon" style="background: #6366f1;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                    </div>
+                    <div class="admin-stat-content">
+                        <span class="admin-stat-value" id="stat-count-total" data-count="0">0</span>
+                        <span class="admin-stat-label">Total Resolved</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filters Section -->
+            <section class="admin-filters">
+                <div class="filter-row">
+                    <div class="filter-group-inline">
+                        <label for="filter-status" class="sr-only">Status</label>
+                        <select id="filter-status" class="filter-select-admin" data-testid="select-status">
+                            <option value="all">All Status</option>
+                            <option value="assigned">Assigned</option>
+                            <option value="accepted">Accepted</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group-inline">
+                        <label for="filter-sort" class="sr-only">Sort By</label>
+                        <select id="filter-sort" class="filter-select-admin" data-testid="select-sort">
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="priority">Priority</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-secondary btn-sm" id="btn-reset-filters"
+                        data-testid="button-reset">Reset</button>
+                </div>
+            </section>
+
+            <!-- Work Assignments List -->
+            <section class="admin-table-section">
+                <div class="table-header">
+                    <h2 class="table-title">My Assignments</h2>
+                    <span class="table-count" id="table-count">Loading assignments...</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="admin-table" id="assignments-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Area</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Assigned Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignments-tbody">
+                            <!-- Rows will be inserted by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Issue Detail Modal -->
+    <div class="admin-modal" id="issue-modal" hidden>
+        <div class="admin-modal-overlay"></div>
+        <div class="admin-modal-content">
+            <div class="modal-header-admin">
+                <div class="modal-title-row">
+                    <span class="modal-id" id="modal-issue-id">CR-2024-00000</span>
+                    <span class="modal-status" id="modal-issue-status">Assigned</span>
+                </div>
+                <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+            </div>
+
+            <div class="modal-body-admin">
+                <h2 class="modal-issue-title" id="modal-issue-title">Issue Title</h2>
+
+                <div class="modal-info-grid">
+                    <div class="modal-info-item">
+                        <span class="modal-info-label">Category</span>
+                        <span class="modal-info-value" id="modal-category">Roads</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <span class="modal-info-label">Area</span>
+                        <span class="modal-info-value" id="modal-area">Downtown</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <span class="modal-info-label">Priority</span>
+                        <span class="modal-info-value" id="modal-priority">High</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <span class="modal-info-label">Assigned Date</span>
+                        <span class="modal-info-value" id="modal-assigned-date">Jan 15, 2024</span>
+                    </div>
+                </div>
+
+                <div class="modal-description">
+                    <h4>Description</h4>
+                    <p id="modal-description-text">Issue description here...</p>
+                </div>
+
+                <div class="modal-description" id="location-section">
+                    <h4>Location</h4>
+                    <p id="modal-location-text">Location address here...</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="modal-actions-admin">
+                    <button class="btn btn-action btn-acknowledge" id="btn-accept" data-testid="button-accept">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12l2 2 4-4" />
+                        </svg>
+                        Accept Assignment
+                    </button>
+                    <button class="btn btn-action btn-assign" id="btn-start" data-testid="button-start">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Start Work
+                    </button>
+                    <button class="btn btn-action btn-resolve" id="btn-complete" data-testid="button-complete">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Mark Completed
+                    </button>
+                </div>
+
+                <!-- Completion Form (hidden by default) -->
+                <div class="resolution-form" id="completion-form" hidden>
+                    <h4>Completion Report</h4>
+                    <textarea id="completion-notes" class="resolution-textarea"
+                        placeholder="Describe the work completed and any relevant details..."></textarea>
+                    <div class="resolution-form-row">
+                        <button class="btn btn-primary btn-sm" id="confirm-complete"
+                            data-testid="button-confirm-complete">Submit Report</button>
+                        <button class="btn btn-secondary btn-sm" id="cancel-complete">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer footer-admin">
+        <div class="footer-container">
+            <div class="footer-admin-content">
+                <p>&copy; 2024 Civic-Resolve Worker Portal. For authorized personnel only.</p>
+                <div class="footer-admin-links">
+                    <a href="#">Help</a>
+                    <a href="#">Contact Admin</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/statusUtils.js"></script>
+    <script src="js/supabase-config-loader.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/worker.js"></script>
+    <script src="js/animations.js"></script>
+</body>
+
+</html>
