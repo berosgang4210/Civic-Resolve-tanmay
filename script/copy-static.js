@@ -21,7 +21,10 @@ const htmlFiles = [
   'map.html',
   'login.html',
   'signup.html',
-  'authority.html'
+  'authority.html',
+  'worker.html',
+  'forgot-password.html',
+  'reset-password.html'
 ];
 
 htmlFiles.forEach(file => {
@@ -34,7 +37,7 @@ htmlFiles.forEach(file => {
 });
 
 // Copy directories
-const dirs = ['css', 'js', 'assets', 'attached_assets'];
+const dirs = ['css', 'js', 'assets', 'attached_assets', 'animation'];
 
 dirs.forEach(dir => {
   const src = path.resolve(__dirname, '..', dir);

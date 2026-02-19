@@ -4,38 +4,18 @@
  * This script should be loaded before auth.js
  */
 
-(function() {
+(function () {
   'use strict';
 
-  // Try to get config from server endpoint
+  // Supabase public configuration
+  // These are safe to embed client-side (protected by Row Level Security)
+  var SUPABASE_URL = 'https://wkihcwhwvfmbsuexifkc.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndraWhjd2h3dmZtYnN1ZXhpZmtjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkzNDAzMzksImV4cCI6MjA4NDkxNjMzOX0.Q7Oaw-sEDjejMDza0mIJyJ3GSYC8WL62I3UlEy7VBdQ';
+
   async function loadConfig() {
-    try {
-      // Try to fetch config from server
-      const response = await fetch('/api/config/supabase');
-      if (response.ok) {
-        const config = await response.json();
-        window.__SUPABASE_URL__ = config.url;
-        window.__SUPABASE_ANON_KEY__ = config.anonKey;
-        return;
-      }
-    } catch (error) {
-      console.warn('Could not fetch Supabase config from server:', error);
-    }
-
-    // Fallback: try to get from meta tags (if set in HTML)
-    const urlMeta = document.querySelector('meta[name="supabase-url"]');
-    const keyMeta = document.querySelector('meta[name="supabase-anon-key"]');
-    
-    if (urlMeta && keyMeta) {
-      window.__SUPABASE_URL__ = urlMeta.getAttribute('content');
-      window.__SUPABASE_ANON_KEY__ = keyMeta.getAttribute('content');
-      return;
-    }
-
-    // Last resort: check if already set
-    if (!window.__SUPABASE_URL__ || !window.__SUPABASE_ANON_KEY__) {
-      console.warn('Supabase configuration not found. Please set SUPABASE_URL and SUPABASE_ANON_KEY environment variables or meta tags.');
-    }
+    // Set Supabase credentials directly (works both on localhost and Vercel)
+    window.__SUPABASE_URL__ = SUPABASE_URL;
+    window.__SUPABASE_ANON_KEY__ = SUPABASE_ANON_KEY;
   }
 
   // Load Supabase client library from CDN
@@ -61,11 +41,11 @@
   }
 
   // Initialize
-  (async function() {
+  (async function () {
     try {
       await loadConfig();
       await loadSupabaseClient();
-      
+
       // Create Supabase client if config is available
       if (window.__SUPABASE_URL__ && window.__SUPABASE_ANON_KEY__ && window.supabase) {
         window.supabaseClient = window.supabase.createClient(
