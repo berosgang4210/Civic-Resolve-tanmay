@@ -72,7 +72,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://*.tile.openstreetmap.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https://*.tile.openstreetmap.org https://*.supabase.co https://wkihcwhwvfmbsuexifkc.supabase.co https://cdn.jsdelivr.net; frame-src 'none'; form-action 'self'; base-uri 'self';"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://*.tile.openstreetmap.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; media-src 'self'; connect-src 'self' https://*.tile.openstreetmap.org https://*.supabase.co https://wkihcwhwvfmbsuexifkc.supabase.co https://cdn.jsdelivr.net; frame-src 'none'; form-action 'self'; base-uri 'self';"
         },
         {
           "key": "Strict-Transport-Security",
