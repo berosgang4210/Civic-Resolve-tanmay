@@ -3,7 +3,7 @@
  * Interactive map with Leaflet, marker clustering, and issue details
  */
 
-(function() {
+(function () {
   'use strict';
 
   // Map instance and layers
@@ -70,10 +70,10 @@
       showCoverageOnHover: false,
       maxClusterRadius: 50,
       spiderfyOnMaxZoom: true,
-      iconCreateFunction: function(cluster) {
+      iconCreateFunction: function (cluster) {
         const childCount = cluster.getChildCount();
         let className = 'marker-cluster marker-cluster-';
-        
+
         if (childCount < 5) {
           className += 'small';
         } else if (childCount < 10) {
@@ -81,7 +81,7 @@
         } else {
           className += 'large';
         }
-        
+
         return L.divIcon({
           html: '<div><span>' + childCount + '</span></div>',
           className: className,
@@ -119,7 +119,7 @@
    */
   function createMarkerIcon(status) {
     const color = statusColors[status] || statusColors.open;
-    
+
     return L.divIcon({
       className: 'custom-marker',
       html: `
@@ -143,24 +143,33 @@
     markers = [];
 
     try {
-      // Build query parameters
-      const params = new URLSearchParams();
+      // Wait for Supabase client
+      const client = window.supabaseClient;
+      if (!client) {
+        console.warn('Supabase not ready, retrying in 1s...');
+        setTimeout(() => loadMarkersFromDatabase(filters), 1000);
+        return;
+      }
+
+      // Build Supabase query with optional filters
+      let query = client.from('issues').select('*');
+
       if (filters.category && filters.category !== 'all') {
-        params.append('category', filters.category);
+        query = query.eq('category', filters.category);
       }
       if (filters.status && filters.status !== 'all') {
-        params.append('status', filters.status);
+        // Map UI filter values to DB values
+        const dbStatus = filters.status === 'open' ? 'submitted' :
+          filters.status === 'progress' ? 'in-progress' : filters.status;
+        query = query.eq('status', dbStatus);
       }
 
-      const response = await fetch(`/api/issues?${params.toString()}`);
-      if (!response.ok) {
-        throw new Error('Failed to load issues');
-      }
+      const { data: issues, error } = await query.order('created_at', { ascending: false });
 
-      const issues = await response.json();
+      if (error) throw error;
 
       // Filter issues that have valid location data
-      const validIssues = issues.filter(issue => {
+      const validIssues = (issues || []).filter(issue => {
         if (!issue.location) return false;
         const loc = typeof issue.location === 'string' ? JSON.parse(issue.location) : issue.location;
         return loc && typeof loc.lat === 'number' && typeof loc.lng === 'number';
@@ -169,7 +178,7 @@
       // Create markers
       validIssues.forEach(issue => {
         const loc = typeof issue.location === 'string' ? JSON.parse(issue.location) : issue.location;
-        
+
         // Normalize status for marker color
         let status = issue.status;
         if (status === 'submitted') status = 'open';
@@ -180,7 +189,7 @@
           { icon: createMarkerIcon(status) }
         );
 
-        // Transform issue data for display
+        // Use snake_case field names from raw Supabase response
         const issueData = {
           id: issue.id,
           title: issue.title,
@@ -193,25 +202,22 @@
             lat: loc.lat,
             lng: loc.lng
           },
-          reportedDate: issue.reportedDate || issue.createdAt,
+          reportedDate: issue.reported_date || issue.created_at,
           subscribers: issue.subscribers || 0,
-          timeline: issue.timeline || [
-            { 
-              date: issue.reportedDate || issue.createdAt, 
-              status: 'Submitted', 
-              note: 'Issue reported by citizen' 
+          timeline: [
+            {
+              date: issue.reported_date || issue.created_at,
+              status: 'Submitted',
+              note: 'Issue reported by citizen'
             }
           ]
         };
 
-        // Store issue data on marker
         marker.issueData = issueData;
 
-        // Add click handler
-        marker.on('click', function() {
+        marker.on('click', function () {
           showIssueDetail(this.issueData);
-          
-          // Animate marker
+
           if (typeof gsap !== 'undefined') {
             const markerElement = this.getElement();
             if (markerElement) {
@@ -227,7 +233,6 @@
         markerClusterGroup.addLayer(marker);
       });
 
-      // Update count
       updateIssueCount(validIssues.length);
     } catch (error) {
       console.error('Error loading issues from database:', error);
@@ -258,7 +263,7 @@
           },
           (payload) => {
             console.log('Real-time update received:', payload);
-            
+
             // Reload markers when a new issue is added or updated
             if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
               // Get current filters
@@ -306,48 +311,39 @@
     if (!issueId) return;
 
     try {
-      // Fetch issue from database
-      const response = await fetch(`/api/issues/${issueId}`);
-      if (!response.ok) return;
+      const client = window.supabaseClient;
+      if (!client) return;
 
-      const issue = await response.json();
-      if (!issue.location) return;
+      const { data: issue, error } = await client
+        .from('issues')
+        .select('*')
+        .eq('id', issueId)
+        .single();
+
+      if (error || !issue || !issue.location) return;
 
       const loc = typeof issue.location === 'string' ? JSON.parse(issue.location) : issue.location;
       if (!loc.lat || !loc.lng) return;
 
-      const target = [loc.lat, loc.lng];
-      map.setView(target, mapConfig.maxZoom - 1);
+      map.setView([loc.lat, loc.lng], mapConfig.maxZoom - 1);
 
-      // Show issue detail after a short delay
       setTimeout(() => {
         let status = issue.status;
         if (status === 'submitted') status = 'open';
         if (status === 'in-progress') status = 'progress';
 
-        const issueData = {
+        showIssueDetail({
           id: issue.id,
           title: issue.title,
           description: issue.description,
           category: issue.category,
           status: status,
           priority: issue.priority,
-          location: {
-            address: loc.address || 'Location not specified',
-            lat: loc.lat,
-            lng: loc.lng
-          },
-          reportedDate: issue.reportedDate || issue.createdAt,
+          location: { address: loc.address || 'Location not specified', lat: loc.lat, lng: loc.lng },
+          reportedDate: issue.reported_date || issue.created_at,
           subscribers: issue.subscribers || 0,
-          timeline: issue.timeline || [
-            { 
-              date: issue.reportedDate || issue.createdAt, 
-              status: 'Submitted', 
-              note: 'Issue reported by citizen' 
-            }
-          ]
-        };
-        showIssueDetail(issueData);
+          timeline: [{ date: issue.reported_date || issue.created_at, status: 'Submitted', note: 'Issue reported by citizen' }]
+        });
       }, 500);
     } catch (error) {
       console.error('Error fetching issue for focus:', error);
@@ -368,7 +364,7 @@
     if (filterToggle && filterContent) {
       filterToggle.addEventListener('click', () => {
         filterContent.classList.toggle('open');
-        
+
         if (typeof gsap !== 'undefined' && filterContent.classList.contains('open')) {
           gsap.fromTo(filterContent,
             { opacity: 0, x: -20 },
@@ -441,12 +437,12 @@
     document.getElementById('filter-status').value = 'all';
     document.getElementById('filter-area').value = 'all';
     document.getElementById('filter-city').value = 'delhi';
-    
+
     // Reset map to Delhi
     if (map) {
       map.setView(cityCoordinates.delhi.center, mapConfig.defaultZoom);
     }
-    
+
     loadMarkersFromDatabase();
     showMapNotification('Filters reset');
   }
@@ -457,15 +453,15 @@
   function switchCity(cityKey) {
     const city = cityCoordinates[cityKey];
     if (!city || !map) return;
-    
+
     // Animate map to new city
     map.flyTo(city.center, mapConfig.defaultZoom, {
       duration: 1.5,
       easeLinearity: 0.25
     });
-    
+
     showMapNotification(`Switched to ${city.name}`);
-    
+
     // Reload markers for new city
     loadMarkersFromDatabase();
   }
@@ -477,7 +473,7 @@
     const countElement = document.getElementById('issue-count-number');
     if (!countElement) return;
 
-    const finalCount = count !== undefined ? count : 
+    const finalCount = count !== undefined ? count :
       (window.CivicResolve?.mockData?.issues?.length || 0);
 
     if (typeof gsap !== 'undefined') {
@@ -520,7 +516,7 @@
 
     // Populate data with consistent status styling
     const statusEl = document.getElementById('detail-status');
-    
+
     // Use CivicStatus if available for consistent styling
     if (window.CivicStatus) {
       const config = window.CivicStatus.getConfig(issue.status);
@@ -546,7 +542,7 @@
     // Build timeline
     const timelineContainer = document.getElementById('detail-timeline');
     timelineContainer.innerHTML = '';
-    
+
     issue.timeline.forEach((item, index) => {
       const timelineItem = document.createElement('div');
       timelineItem.className = 'timeline-item';
@@ -563,7 +559,7 @@
 
     // Show card with animation
     card.hidden = false;
-    
+
     if (typeof gsap !== 'undefined') {
       gsap.fromTo(card,
         { opacity: 0, x: 50, scale: 0.95 },
@@ -605,8 +601,8 @@
    */
   function formatDate(dateStr) {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
       day: 'numeric',
       year: 'numeric'
     });
@@ -621,7 +617,7 @@
       window.CivicStatus.showToast(message, type);
       return;
     }
-    
+
     // Fallback to original notification
     const existing = document.querySelector('.map-notification');
     if (existing) existing.remove();

@@ -23,11 +23,51 @@
             return;
         }
 
-        workerId = session.workerId;
-
         // Update UI with worker name
         const workerNameEl = document.getElementById('worker-name');
-        if (workerNameEl) workerNameEl.textContent = session.name;
+        if (workerNameEl) workerNameEl.textContent = session.name || session.email;
+
+        // Wait for Supabase client
+        let client = window.supabaseClient;
+        if (!client) {
+            await new Promise(resolve => {
+                window.addEventListener('supabaseReady', resolve, { once: true });
+                setTimeout(resolve, 3000);
+            });
+            client = window.supabaseClient;
+        }
+
+        if (!client) {
+            console.error('Supabase not available');
+            return;
+        }
+
+        // Resolve workerId from workers table using email
+        // (session.workerId may be the auth UUID, not the workers table ID)
+        try {
+            const workerEmail = session.email;
+            const { data: workerRecord, error } = await client
+                .from('workers')
+                .select('id, name')
+                .eq('email', workerEmail)
+                .single();
+
+            if (error || !workerRecord) {
+                // Fallback: try using session.workerId or session.userId
+                workerId = session.workerId || session.userId;
+                console.warn('Worker record not found by email, using session ID:', workerId);
+            } else {
+                workerId = workerRecord.id;
+                if (workerNameEl) workerNameEl.textContent = workerRecord.name || session.name;
+            }
+        } catch (e) {
+            workerId = session.workerId || session.userId;
+        }
+
+        if (!workerId) {
+            console.error('Could not resolve workerId');
+            return;
+        }
 
         await fetchAssignments();
         initFilters();
@@ -37,6 +77,7 @@
         // Poll for updates every 30 seconds as backup
         setInterval(fetchAssignments, 30000);
     }
+
 
     /**
      * Get worker session from storage
