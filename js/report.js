@@ -136,19 +136,21 @@
     }
 
     // When user clicks on map, move marker and update address text
-    map.on('click', function (e) {
+    map.on('click', async function (e) {
       const { lat, lng } = e.latlng;
       marker.setLatLng(e.latlng);
-      const addressText = mockReverseGeocode(lat, lng, addressInput ? addressInput.value : '');
+      if (addressInput) addressInput.value = 'Getting address...';
+      const addressText = await realReverseGeocode(lat, lng);
       updateLocationDisplay(lat, lng, addressText);
       handleBoundaryCheck(lat, lng, boundaryWarning);
       handleLocationChosen();
     });
 
     // When user drags marker, keep text box in sync
-    marker.on('moveend', function (e) {
+    marker.on('moveend', async function (e) {
       const { lat, lng } = e.target.getLatLng();
-      const addressText = mockReverseGeocode(lat, lng, addressInput ? addressInput.value : '');
+      if (addressInput) addressInput.value = 'Getting address...';
+      const addressText = await realReverseGeocode(lat, lng);
       updateLocationDisplay(lat, lng, addressText);
       handleBoundaryCheck(lat, lng, boundaryWarning);
       handleLocationChosen();
@@ -271,33 +273,33 @@
     };
   }
 
-  // Reverse "geocode" using closest mock issue location
-  function mockReverseGeocode(lat, lng, currentAddress) {
-    const data = window.CivicResolve?.mockData;
-    if (!data || !data.issues || !data.issues.length) {
-      return currentAddress || '';
+  /**
+   * Real reverse geocoder using OpenStreetMap Nominatim API
+   * Returns actual road/street name for the given coordinates
+   */
+  async function realReverseGeocode(lat, lng) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
+      const response = await fetch(url, {
+        headers: { 'Accept-Language': 'en' }
+      });
+      if (!response.ok) throw new Error('Nominatim error');
+      const data = await response.json();
+
+      const a = data.address || {};
+      // Build a human-readable address from most specific to least
+      const parts = [
+        a.road || a.pedestrian || a.footway || a.path || a.cycleway,
+        a.neighbourhood || a.suburb || a.district || a.city_district,
+        a.city || a.town || a.village || a.county,
+        a.state
+      ].filter(Boolean);
+
+      return parts.length > 0 ? parts.join(', ') : (data.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+    } catch (e) {
+      console.warn('Reverse geocode failed:', e);
+      return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
     }
-
-    let closest = null;
-    let minDistance = Infinity;
-
-    data.issues.forEach(issue => {
-      if (!issue.location) return;
-      const d = Math.sqrt(
-        Math.pow(lat - issue.location.lat, 2) +
-        Math.pow(lng - issue.location.lng, 2)
-      );
-      if (d < minDistance) {
-        minDistance = d;
-        closest = issue;
-      }
-    });
-
-    if (closest && closest.location && closest.location.address) {
-      return closest.location.address;
-    }
-
-    return currentAddress || '';
   }
 
   /**
@@ -465,7 +467,7 @@
 
     if (!form || !submitBtn || !modal) return;
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
       // Check if user is authenticated
@@ -530,29 +532,21 @@
       const category = categoryCard ? categoryCard.dataset.category || 'roads' : 'roads';
 
       // Save to Supabase database
-      saveIssueToDatabase(title, description, address, lat, lng, category, urgency, session)
-        .then((issue) => {
-          // Hide loading
-          submitBtn.disabled = false;
-          submitBtn.querySelector('.btn-text').hidden = false;
-          submitBtn.querySelector('.btn-loader').hidden = true;
-
-          // Display tracking number (use issue ID)
-          const trackingDisplay = issue.id || 'N/A';
-          document.getElementById('tracking-number').textContent = trackingDisplay;
-
-          // Show success modal
-          showSuccessModal();
-
-          updateProgress(4, true);
-        })
-        .catch((err) => {
-          console.error('Failed to save issue:', err);
-          submitBtn.disabled = false;
-          submitBtn.querySelector('.btn-text').hidden = false;
-          submitBtn.querySelector('.btn-loader').hidden = true;
-          showNotification('Failed to submit issue. Please try again.', 'error');
-        });
+      try {
+        const issue = await saveIssueToDatabase(title, description, address, lat, lng, category, urgency, session);
+        // Display tracking number (use issue ID)
+        document.getElementById('tracking-number').textContent = issue.id || 'N/A';
+        showSuccessModal();
+        updateProgress(4, true);
+      } catch (err) {
+        console.error('Failed to save issue:', err);
+        showNotification('Failed to submit issue. Please try again.', 'error');
+      } finally {
+        // Always re-enable button regardless of success/failure
+        submitBtn.disabled = false;
+        submitBtn.querySelector('.btn-text').hidden = false;
+        submitBtn.querySelector('.btn-loader').hidden = true;
+      }
     });
 
     // Close modal
