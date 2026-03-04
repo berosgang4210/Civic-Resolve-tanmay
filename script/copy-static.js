@@ -1,16 +1,26 @@
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const outDir = path.resolve(__dirname, '..', 'dist', 'public');
+const rootDir = path.resolve(__dirname, '..');
+const outDir = path.resolve(rootDir, 'dist', 'public');
 
 // Ensure output directory exists
 if (!fs.existsSync(outDir)) {
   fs.mkdirSync(outDir, { recursive: true });
+}
+
+// Helper: recursively copy a directory using fs.cpSync (Node 16.7+)
+function copyDir(src, dest) {
+  if (!fs.existsSync(src)) {
+    console.warn(`⚠ Source not found, skipping: ${src}`);
+    return;
+  }
+  fs.cpSync(src, dest, { recursive: true, force: true });
+  console.log(`✓ Copied ${path.basename(src)}/`);
 }
 
 // Copy HTML files
@@ -28,33 +38,23 @@ const htmlFiles = [
 ];
 
 htmlFiles.forEach(file => {
-  const src = path.resolve(__dirname, '..', file);
+  const src = path.resolve(rootDir, file);
   const dest = path.resolve(outDir, file);
   if (fs.existsSync(src)) {
     fs.copyFileSync(src, dest);
     console.log(`✓ Copied ${file}`);
+  } else {
+    console.warn(`⚠ HTML file not found, skipping: ${file}`);
   }
 });
 
-// Copy directories
+// Copy static asset directories
 const dirs = ['css', 'js', 'assets', 'attached_assets', 'animation'];
 
 dirs.forEach(dir => {
-  const src = path.resolve(__dirname, '..', dir);
+  const src = path.resolve(rootDir, dir);
   const dest = path.resolve(outDir, dir);
-  if (fs.existsSync(src)) {
-    if (!fs.existsSync(dest)) {
-      fs.mkdirSync(dest, { recursive: true });
-    }
-    // Use platform-agnostic copy
-    if (process.platform === 'win32') {
-      execSync(`xcopy /E /I /Y "${src}\\*" "${dest}\\"`, { stdio: 'inherit' });
-    } else {
-      execSync(`cp -r "${src}/"* "${dest}/"`, { stdio: 'inherit' });
-    }
-    console.log(`✓ Copied ${dir}/`);
-  }
+  copyDir(src, dest);
 });
 
-console.log('Static files copied successfully!');
-
+console.log('✅ Static files copied successfully!');
