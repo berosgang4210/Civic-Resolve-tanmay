@@ -13,6 +13,7 @@ export async function registerRoutes(
   app.use("/css", express.static(path.join(rootDir, "css")));
   app.use("/js", express.static(path.join(rootDir, "js")));
   app.use("/assets", express.static(path.join(rootDir, "assets")));
+  app.use("/animation", express.static(path.join(rootDir, "animation")));
 
   // Serve static HTML pages
   const staticPages = ["index.html", "report.html", "map.html", "dashboard.html", "authority.html", "worker.html", "login.html", "signup.html", "forgot-password.html", "reset-password.html"];
