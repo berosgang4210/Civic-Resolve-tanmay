@@ -125,26 +125,30 @@ const CivicAuth = (function () {
       const { data: { session }, error } = await supabaseClient.auth.getSession();
 
       if (session && !error) {
-        // Session exists, update UI
         const user = session.user;
         const userMetadata = user.user_metadata || {};
+        const ADMIN_EMAIL = 'tanmay365210mogabeera@gmail.com';
 
-        // Fetch user profile from our users table
+        // Fetch user profile from Supabase users table
         const profile = await fetchUserProfile(user.id);
 
-        if (profile) {
-          const sessionData = {
-            id: user.id,
-            userId: user.id,
-            email: user.email,
-            name: profile.name || userMetadata.name || user.email.split('@')[0],
-            role: profile.role || userMetadata.role || 'citizen',
-            createdAt: user.created_at,
-          };
-
-          saveSessionToStorage(sessionData);
-          updateNavigation(sessionData);
+        // Determine role — always grant 'authority' to admin email
+        let userRole = profile?.role || userMetadata.role || 'citizen';
+        if (user.email?.toLowerCase() === ADMIN_EMAIL) {
+          userRole = 'authority';
         }
+
+        const sessionData = {
+          id: user.id,
+          userId: user.id,
+          email: user.email,
+          name: profile?.name || userMetadata.name || user.email.split('@')[0],
+          role: userRole,
+          createdAt: user.created_at,
+        };
+
+        saveSessionToStorage(sessionData);
+        updateNavigation(sessionData);
       }
     } catch (error) {
       console.error('Error checking session:', error);
@@ -307,12 +311,19 @@ const CivicAuth = (function () {
             }
           }
 
+          // Determine role — check email directly for admin (handles RLS/metadata gaps)
+          const ADMIN_EMAIL = 'tanmay365210mogabeera@gmail.com';
+          let userRole = profile?.role || data.user.user_metadata?.role || 'citizen';
+          if (data.user.email?.toLowerCase() === ADMIN_EMAIL) {
+            userRole = 'authority';
+          }
+
           const sessionData = {
             id: data.user.id,
             userId: data.user.id,
             email: data.user.email,
             name: profile?.name || data.user.user_metadata?.name || data.user.email.split('@')[0],
-            role: profile?.role || data.user.user_metadata?.role || 'citizen',
+            role: userRole,
             createdAt: data.user.created_at,
             remember: remember
           };
