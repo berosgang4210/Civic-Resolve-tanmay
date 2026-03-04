@@ -152,14 +152,22 @@ const CivicAuth = (function () {
   }
 
   /**
-   * Fetch user profile from our users table
+   * Fetch user profile from Supabase users table directly (works on both localhost and Vercel)
    */
   async function fetchUserProfile(userId) {
     try {
-      const response = await fetch(`/api/users/${userId}`);
-      if (response.ok) {
-        return await response.json();
-      }
+      // Use supabaseClient directly instead of /api/users/:id (no backend needed)
+      const client = supabaseClient || window.supabaseClient;
+      if (!client) return null;
+
+      const { data, error } = await client
+        .from('users')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (error || !data) return null;
+      return data;
     } catch (error) {
       console.error('Error fetching user profile:', error);
     }
@@ -282,19 +290,18 @@ const CivicAuth = (function () {
           // Fetch user profile
           const profile = await fetchUserProfile(data.user.id);
 
-          // Create or update user in our users table if needed
+          // Create user profile in Supabase directly (no backend needed on Vercel)
           if (!profile) {
-            // User doesn't exist in our users table, create it
             try {
-              await fetch('/api/users', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
+              const client = supabaseClient || window.supabaseClient;
+              if (client) {
+                await client.from('users').upsert({
+                  id: data.user.id,
                   email: data.user.email,
                   name: data.user.user_metadata?.name || data.user.email.split('@')[0],
                   role: data.user.user_metadata?.role || 'citizen',
-                }),
-              });
+                }, { onConflict: 'id' });
+              }
             } catch (err) {
               console.error('Error creating user profile:', err);
             }
@@ -414,21 +421,20 @@ const CivicAuth = (function () {
               // Fetch the user profile (created by trigger)
               const profile = await fetchUserProfile(authData.user.id);
 
-              // If profile doesn't exist yet, try creating it manually (fallback)
+              // If profile doesn't exist, create it in Supabase directly (no backend needed)
               if (!profile) {
-                const response = await fetch('/api/users', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    id: authData.user.id,
-                    email: authData.user.email,
-                    name: name,
-                    role: role,
-                  }),
-                });
-
-                if (!response.ok) {
-                  throw new Error('Failed to create user profile');
+                try {
+                  const client = supabaseClient || window.supabaseClient;
+                  if (client) {
+                    await client.from('users').upsert({
+                      id: authData.user.id,
+                      email: authData.user.email,
+                      name: name,
+                      role: role,
+                    }, { onConflict: 'id' });
+                  }
+                } catch (upsertErr) {
+                  console.error('Error creating user profile via Supabase:', upsertErr);
                 }
               }
 

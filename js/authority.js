@@ -74,14 +74,24 @@
   }
 
   /**
-   * Fetch issues from API
+   * Fetch issues directly from Supabase (works on both localhost and Vercel)
    */
   async function fetchIssues() {
     try {
-      const response = await fetch('/api/issues');
-      if (!response.ok) throw new Error('Failed to fetch issues');
+      if (!window.supabaseClient) {
+        console.error('Supabase client not available');
+        showNotification('Database not connected. Please refresh.', 'error');
+        return;
+      }
 
-      allIssues = await response.json();
+      const { data, error } = await window.supabaseClient
+        .from('issues')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      allIssues = data || [];
 
       // Initial render with current filters
       applyFilters();
@@ -341,30 +351,36 @@
   }
 
   /**
-   * Render audit log
+   * Render audit log directly from Supabase (works on both localhost and Vercel)
    */
   async function renderAuditLog() {
     const container = document.getElementById('audit-list');
     if (!container) return;
 
     try {
-      const response = await fetch('/api/audit-logs');
-      if (!response.ok) return;
-      const logs = await response.json();
+      if (!window.supabaseClient) return;
+
+      const { data: logs, error } = await window.supabaseClient
+        .from('audit_log')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
 
       container.innerHTML = '';
 
-      if (logs.length === 0) {
+      if (!logs || logs.length === 0) {
         container.innerHTML = '<div class="audit-item"><p>No recent activity</p></div>';
         return;
       }
 
-      logs.slice(0, 10).forEach((entry, index) => { // Show last 10
+      logs.forEach((entry) => {
         const item = document.createElement('div');
         item.className = 'audit-item';
 
         const actionClass = getAuditActionClass(entry.action);
-        const timeStr = new Date(entry.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const timeStr = new Date(entry.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
         item.innerHTML = `
           <div class="audit-item-header">
@@ -372,8 +388,8 @@
             <span class="audit-time">${timeStr}</span>
           </div>
           <div class="audit-item-body">
-            <span class="audit-issue-id">${entry.issueId ? entry.issueId.substring(0, 8) : 'System'}</span>
-            <span class="audit-user">by Admin</span> 
+            <span class="audit-issue-id">${entry.issue_id ? entry.issue_id.substring(0, 8) : 'System'}</span>
+            <span class="audit-user">by Admin</span>
           </div>
           <p class="audit-note">${entry.details || ''}</p>
         `;
@@ -381,7 +397,7 @@
         container.appendChild(item);
       });
     } catch (e) {
-      console.error("Error loading audit logs", e);
+      console.error('Error loading audit logs', e);
     }
   }
 
@@ -508,40 +524,41 @@
   }
 
   /**
-   * Update Issue Status via API
+   * Update Issue Status directly via Supabase (works on both localhost and Vercel)
    */
   async function updateIssueStatus(id, newStatus, auditNote, extraData = {}) {
     try {
-      // 1. Update Issue
-      const res = await fetch(`/api/issues/${id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ status: newStatus, ...extraData })
-      });
+      if (!window.supabaseClient) throw new Error('Supabase client not available');
 
-      if (!res.ok) throw new Error('Failed to update issue');
-
-      const updatedIssue = await res.json();
-
-      // 2. Add Audit Log
-      await fetch('/api/audit-logs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: capitalize(newStatus),
-          issueId: id,
-          userId: 'admin', // In a real app, this would be the logged in user's ID
-          details: auditNote
+      // 1. Update Issue in Supabase
+      const { data: updatedIssue, error: updateError } = await window.supabaseClient
+        .from('issues')
+        .update({
+          status: newStatus,
+          updated_at: new Date().toISOString(),
+          ...extraData
         })
-      });
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (updateError) throw updateError;
+
+      // 2. Add Audit Log to Supabase
+      await window.supabaseClient
+        .from('audit_log')
+        .insert({
+          action: capitalize(newStatus),
+          issue_id: id,
+          user_id: 'admin',
+          details: auditNote,
+          created_at: new Date().toISOString()
+        });
 
       // 3. Refresh Data
       showNotification(`Issue ${newStatus}!`, 'success');
-      await fetchIssues(); // Refresh table
+      await fetchIssues();
 
-      // Update selected issue reference if modal is open
       selectedIssue = updatedIssue;
       updateModalStatus();
 

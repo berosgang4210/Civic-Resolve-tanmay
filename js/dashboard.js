@@ -3,7 +3,7 @@
  * Citizen dashboard with complaint tracking and satisfaction rating
  */
 
-(function() {
+(function () {
   'use strict';
 
   // Dashboard mock data (extends mockData.js)
@@ -147,7 +147,7 @@
   }
 
   /**
-   * Load user issues from Supabase database
+   * Load user issues directly from Supabase (works on both localhost and Vercel)
    */
   async function loadUserIssues() {
     const session = window.CivicAuth?.getSession?.();
@@ -157,24 +157,44 @@
       return;
     }
 
-    try {
-      const response = await fetch(`/api/issues?reportedBy=${encodeURIComponent(session.userId)}`);
-      if (!response.ok) {
-        throw new Error('Failed to load issues');
-      }
+    // Wait for supabaseClient to be available
+    let client = window.supabaseClient;
+    if (!client) {
+      console.warn('Supabase client not ready, waiting...');
+      await new Promise(resolve => {
+        if (window.supabaseClient) return resolve();
+        window.addEventListener('supabaseReady', resolve, { once: true });
+        setTimeout(resolve, 2000); // fallback timeout
+      });
+      client = window.supabaseClient;
+    }
 
-      const issues = await response.json();
-      
-      // Transform database issues to dashboard format
+    if (!client) {
+      console.error('Supabase client not available');
+      dashboardData.userComplaints = [];
+      return;
+    }
+
+    try {
+      // Query Supabase directly — same as /api/issues?reportedBy=userId does on localhost
+      const { data: issues, error } = await client
+        .from('issues')
+        .select('*')
+        .eq('reported_by', session.userId)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      // Transform database issues to dashboard format (Supabase returns snake_case)
       dashboardData.userComplaints = issues.map(issue => {
-        const reportedDate = new Date(issue.reportedDate || issue.createdAt);
-        const resolvedDate = issue.resolvedDate ? new Date(issue.resolvedDate) : null;
+        const reportedDate = new Date(issue.reported_date || issue.created_at);
+        const resolvedDate = issue.resolved_date ? new Date(issue.resolved_date) : null;
         const now = new Date();
-        
+
         // Calculate SLA
         const daysSinceReport = Math.floor((now - reportedDate) / (1000 * 60 * 60 * 24));
         const slaTotal = issue.priority === 'critical' ? 2 : issue.priority === 'high' ? 3 : issue.priority === 'medium' ? 5 : 7;
-        const slaElapsed = resolvedDate 
+        const slaElapsed = resolvedDate
           ? Math.floor((resolvedDate - reportedDate) / (1000 * 60 * 60 * 24))
           : daysSinceReport;
 
@@ -183,11 +203,11 @@
         if (status === 'submitted') status = 'open';
         if (status === 'in-progress') status = 'progress';
 
-        // Build lifecycle
+        // Build lifecycle (use snake_case field names from Supabase)
         const lifecycle = [
           { step: 'submitted', date: reportedDate.toISOString().slice(0, 10), completed: true },
-          { step: 'acknowledged', date: issue.acknowledgedDate ? new Date(issue.acknowledgedDate).toISOString().slice(0, 10) : null, completed: !!issue.acknowledgedDate },
-          { step: 'progress', date: issue.assignedDate ? new Date(issue.assignedDate).toISOString().slice(0, 10) : null, completed: status === 'progress' || status === 'resolved', active: status === 'progress' },
+          { step: 'acknowledged', date: issue.acknowledged_date ? new Date(issue.acknowledged_date).toISOString().slice(0, 10) : null, completed: !!issue.acknowledged_date },
+          { step: 'progress', date: issue.assigned_date ? new Date(issue.assigned_date).toISOString().slice(0, 10) : null, completed: status === 'progress' || status === 'resolved', active: status === 'progress' },
           { step: 'resolved', date: resolvedDate ? resolvedDate.toISOString().slice(0, 10) : null, completed: status === 'resolved' }
         ];
 
@@ -197,13 +217,13 @@
           category: issue.category,
           status: status,
           priority: issue.priority,
-          location: typeof issue.location === 'object' ? issue.location.address : issue.location,
+          location: typeof issue.location === 'object' ? issue.location?.address : issue.location,
           reportedDate: reportedDate.toISOString().slice(0, 10),
           resolvedDate: resolvedDate ? resolvedDate.toISOString().slice(0, 10) : null,
           sla: { total: slaTotal, elapsed: slaElapsed },
           lifecycle: lifecycle,
           description: issue.description,
-          resolution: null, // Can be added later if needed
+          resolution: null,
           rating: null
         };
       });
@@ -258,7 +278,7 @@
    */
   function updateSummaryCards() {
     const stats = dashboardData.stats;
-    
+
     // Update total complaints
     const totalEl = document.querySelector('[data-testid="card-total-complaints"] [data-count]');
     if (totalEl) {
@@ -299,7 +319,7 @@
     const container = document.getElementById('complaints-list');
     if (!container) return;
 
-    const complaints = filter === 'all' 
+    const complaints = filter === 'all'
       ? dashboardData.userComplaints
       : dashboardData.userComplaints.filter(c => c.status === filter);
 
@@ -388,7 +408,7 @@
     const filterSelect = document.getElementById('complaint-filter');
     if (!filterSelect) return;
 
-    filterSelect.addEventListener('change', function() {
+    filterSelect.addEventListener('change', function () {
       renderComplaints(this.value);
     });
   }
@@ -404,7 +424,7 @@
 
     const subscribeBtn = document.getElementById('btn-subscribe');
     if (subscribeBtn) {
-      subscribeBtn.addEventListener('click', function() {
+      subscribeBtn.addEventListener('click', function () {
         this.classList.toggle('subscribed');
         if (this.classList.contains('subscribed')) {
           this.textContent = 'Subscribed';
@@ -582,7 +602,7 @@
 
     // Update text
     document.getElementById('sla-elapsed').textContent = `${elapsed} of ${total} days`;
-    document.getElementById('sla-remaining').textContent = remaining > 0 
+    document.getElementById('sla-remaining').textContent = remaining > 0
       ? `${remaining} day${remaining !== 1 ? 's' : ''} remaining`
       : 'SLA exceeded';
   }
@@ -598,7 +618,7 @@
     let currentRating = 0;
 
     stars.forEach(star => {
-      star.addEventListener('click', function() {
+      star.addEventListener('click', function () {
         currentRating = parseInt(this.dataset.rating);
         updateStarDisplay(currentRating);
 
@@ -611,12 +631,12 @@
         }
       });
 
-      star.addEventListener('mouseenter', function() {
+      star.addEventListener('mouseenter', function () {
         const rating = parseInt(this.dataset.rating);
         highlightStars(rating);
       });
 
-      star.addEventListener('mouseleave', function() {
+      star.addEventListener('mouseleave', function () {
         updateStarDisplay(currentRating);
       });
     });
@@ -624,7 +644,7 @@
     // Submit rating
     const submitBtn = document.getElementById('submit-rating');
     if (submitBtn) {
-      submitBtn.addEventListener('click', function() {
+      submitBtn.addEventListener('click', function () {
         if (currentRating === 0) {
           showNotification('Please select a rating', 'warning');
           return;
@@ -637,7 +657,7 @@
         setTimeout(() => {
           showNotification('Thank you for your feedback!', 'success');
           this.textContent = 'Rating Submitted';
-          
+
           if (selectedComplaint) {
             selectedComplaint.rating = currentRating;
           }
@@ -685,12 +705,12 @@
     // Animate cards
     gsap.fromTo('.summary-card',
       { opacity: 0, y: 30, scale: 0.95 },
-      { 
-        opacity: 1, 
-        y: 0, 
-        scale: 1, 
-        duration: 0.5, 
-        stagger: 0.1, 
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.5,
+        stagger: 0.1,
         ease: 'power2.out',
         delay: 0.2
       }
@@ -827,7 +847,7 @@
       window.CivicStatus.showToast(message, type);
       return;
     }
-    
+
     const existing = document.querySelector('.toast-notification');
     if (existing) existing.remove();
 
