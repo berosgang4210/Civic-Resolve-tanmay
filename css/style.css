@@ -344,8 +344,7 @@ a:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    linear-gradient(135deg, rgba(30, 58, 95, 0.65) 0%, rgba(15, 31, 54, 0.75) 50%, rgba(10, 25, 41, 0.85) 100%);
+  background-image: url('/assets/images/static.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -353,24 +352,10 @@ a:focus {
   overflow: hidden;
 }
 
-#hero-static-image {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  z-index: 0;
-}
-
 .hero-bg-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(15, 31, 54, 0.78) 0%, rgba(10, 25, 41, 0.72) 50%, rgba(20, 40, 70, 0.68) 100%);
+  inset: 0;
+  background: linear-gradient(135deg, rgba(10, 25, 47, 0.75) 0%, rgba(15, 35, 65, 0.65) 50%, rgba(10, 20, 40, 0.70) 100%);
   z-index: 0;
   pointer-events: none;
 }
