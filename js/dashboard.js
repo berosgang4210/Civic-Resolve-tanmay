@@ -144,7 +144,37 @@
     initStarRating();
     animateSummaryCards();
     initScrollReveal();
+
+    // Set up Supabase real-time subscription for live updates
+    setupRealtime();
   }
+
+  /**
+   * Real-time subscription — reloads issues automatically when DB changes
+   */
+  function setupRealtime() {
+    const client = window.supabaseClient;
+    if (!client) return;
+
+    const session = window.CivicAuth?.getSession?.();
+    if (!session?.userId) return;
+
+    client
+      .channel('dashboard-issues')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'issues',
+        filter: `reported_by=eq.${session.userId}`
+      }, async () => {
+        // Refresh data silently when any change occurs
+        await loadUserIssues();
+        renderComplaints();
+        updateSummaryStats();
+      })
+      .subscribe();
+  }
+
 
   /**
    * Load user issues directly from Supabase (works on both localhost and Vercel)

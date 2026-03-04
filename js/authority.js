@@ -25,10 +25,46 @@
     initModal();
     initTableInteractions();
 
-    // Poll for new data every 30 seconds
+    // Poll for new data every 30 seconds (fallback)
     setInterval(fetchIssues, 30000);
     setInterval(renderAuditLog, 60000);
+
+    // Set up Supabase real-time subscription (instant updates)
+    setupRealtime();
   }
+
+  /**
+   * Real-time subscription — auto-refreshes issues and audit log on any DB change
+   */
+  function setupRealtime() {
+    const client = window.supabaseClient;
+    if (!client) return;
+
+    // Watch issues table
+    client
+      .channel('authority-issues')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'issues'
+      }, async () => {
+        await fetchIssues();
+      })
+      .subscribe();
+
+    // Watch audit_log table
+    client
+      .channel('authority-audit')
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'audit_log'
+      }, async () => {
+        await renderAuditLog();
+      })
+      .subscribe();
+  }
+
 
   /**
    * Fetch workers from Supabase
