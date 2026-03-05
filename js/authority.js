@@ -308,8 +308,8 @@
     const sort = sortFilter?.value;
     if (sort) {
       filtered = filtered.sort((a, b) => {
-        if (sort === 'date-desc') return new Date(b.createdAt || b.reportedDate) - new Date(a.createdAt || a.reportedDate);
-        if (sort === 'date-asc') return new Date(a.createdAt || a.reportedDate) - new Date(b.createdAt || b.reportedDate);
+        if (sort === 'date-desc') return new Date(b.created_at || b.reported_date) - new Date(a.created_at || a.reported_date);
+        if (sort === 'date-asc') return new Date(a.created_at || a.reported_date) - new Date(b.created_at || b.reported_date);
         return 0;
       });
     }
@@ -343,7 +343,7 @@
       row.dataset.testid = `row-complaint-${index}`;
 
       const statusClass = getStatusClass(complaint.status);
-      const dateStr = formatDate(complaint.createdAt || complaint.reportedDate);
+      const dateStr = formatDate(complaint.created_at || complaint.reported_date);
 
       row.innerHTML = `
         <td class="td-checkbox">
@@ -695,7 +695,7 @@
     document.getElementById('modal-category').textContent = formatCategory(issue.category);
     document.getElementById('modal-area').textContent = getLocationDisplay(issue);
     document.getElementById('modal-priority').textContent = formatPriority(issue.priority);
-    document.getElementById('modal-date').textContent = formatDate(issue.createdAt || issue.reportedDate);
+    document.getElementById('modal-date').textContent = formatDate(issue.created_at || issue.reported_date);
     document.getElementById('modal-description-text').textContent = issue.description;
 
     // Render submitted photos
@@ -937,7 +937,8 @@
   function formatDate(dateStr) {
     if (!dateStr) return 'N/A';
     const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    if (isNaN(date.getTime())) return 'N/A';
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
   }
 
   function truncate(str, len) {
