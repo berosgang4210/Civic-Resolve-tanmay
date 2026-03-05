@@ -639,14 +639,16 @@
       if (assignError) throw assignError;
 
       // 2. Update issue status to assigned
-      const { error: updateError } = await window.supabaseClient
+      const { data: updatedIssue, error: updateError } = await window.supabaseClient
         .from('issues')
         .update({
           status: 'assigned',
           assigned_worker_id: workerId,
           updated_at: new Date().toISOString()
         })
-        .eq('id', issueId);
+        .eq('id', issueId)
+        .select()
+        .single();
 
       if (updateError) throw updateError;
 
@@ -667,8 +669,11 @@
       showNotification(`Issue assigned to ${workerName}!`, 'success');
       await fetchIssues(); // Refresh table
 
-      // Close modal
-      closeModal();
+      // Update modal state so it shows 'Assigned' natively without closing
+      if (selectedIssue && selectedIssue.id === issueId) {
+        selectedIssue = updatedIssue;
+        updateModalStatus();
+      }
 
     } catch (error) {
       console.error('Worker assignment failed:', error);
