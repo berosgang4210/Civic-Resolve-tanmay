@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a56db'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='700' font-size='13'%3ECR%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Track your reported civic issues and their resolution status">
   <title>My Dashboard | Civic-Resolve</title>
@@ -9,6 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 </head>
+
 <body style="visibility: hidden;">
   <!-- Navigation Header -->
   <header class="nav-header">
@@ -17,13 +21,13 @@
         <div class="nav-brand-icon" aria-hidden="true">CR</div>
         <a href="index.html" class="nav-brand-text">Civic-Resolve</a>
       </div>
-      
+
       <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
         <span class="nav-toggle-bar"></span>
         <span class="nav-toggle-bar"></span>
         <span class="nav-toggle-bar"></span>
       </button>
-      
+
       <ul class="nav-menu">
         <li class="nav-menu-item"><a href="index.html" class="nav-link">Home</a></li>
         <li class="nav-menu-item"><a href="report.html" class="nav-link">Report Issue</a></li>
@@ -32,7 +36,7 @@
         <li class="nav-menu-item"><a href="authority.html" class="nav-link">Authority Portal</a></li>
       </ul>
     </nav>
-    
+
     <!-- Mobile Navigation -->
     <div class="nav-mobile" aria-label="Mobile navigation">
       <ul class="nav-menu">
@@ -61,14 +65,15 @@
   <!-- Main Content -->
   <main class="main-content dashboard-page">
     <div class="container">
-      
+
       <!-- Summary Cards -->
       <section class="dashboard-summary" data-scroll-reveal>
         <div class="summary-grid">
           <div class="summary-card" data-testid="card-total-complaints">
             <div class="summary-icon icon-total">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                <path
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
             </div>
             <div class="summary-content">
@@ -76,11 +81,11 @@
               <span class="summary-label">Total Complaints</span>
             </div>
           </div>
-          
+
           <div class="summary-card" data-testid="card-resolved-rate">
             <div class="summary-icon icon-resolved">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div class="summary-content">
@@ -91,12 +96,12 @@
               <div class="progress-bar" style="--progress: 75%"></div>
             </div>
           </div>
-          
+
           <div class="summary-card" data-testid="card-avg-resolution">
             <div class="summary-icon icon-time">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 6v6l4 2"/>
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
               </svg>
             </div>
             <div class="summary-content">
@@ -104,11 +109,11 @@
               <span class="summary-label">Avg. Resolution Time</span>
             </div>
           </div>
-          
+
           <div class="summary-card" data-testid="card-pending">
             <div class="summary-icon icon-pending">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div class="summary-content">
@@ -132,7 +137,7 @@
             </select>
           </div>
         </div>
-        
+
         <div class="complaints-list" id="complaints-list">
           <!-- Complaint cards will be inserted by JS -->
         </div>
@@ -148,7 +153,7 @@
             </div>
             <button class="btn-close-panel" id="close-detail" aria-label="Close details">&times;</button>
           </div>
-          
+
           <!-- Lifecycle Tracker -->
           <div class="lifecycle-tracker">
             <h4>Issue Lifecycle</h4>
@@ -156,7 +161,7 @@
               <div class="lifecycle-step completed" data-step="submitted">
                 <div class="lifecycle-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M9 12l2 2 4-4"/>
+                    <path d="M9 12l2 2 4-4" />
                   </svg>
                 </div>
                 <span class="lifecycle-label">Submitted</span>
@@ -166,7 +171,7 @@
               <div class="lifecycle-step completed" data-step="acknowledged">
                 <div class="lifecycle-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M9 12l2 2 4-4"/>
+                    <path d="M9 12l2 2 4-4" />
                   </svg>
                 </div>
                 <span class="lifecycle-label">Acknowledged</span>
@@ -176,7 +181,7 @@
               <div class="lifecycle-step active" data-step="progress">
                 <div class="lifecycle-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="3"/>
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
                 </div>
                 <span class="lifecycle-label">In Progress</span>
@@ -186,7 +191,7 @@
               <div class="lifecycle-step" data-step="resolved">
                 <div class="lifecycle-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="12" r="10" />
                   </svg>
                 </div>
                 <span class="lifecycle-label">Resolved</span>
@@ -194,7 +199,7 @@
               </div>
             </div>
           </div>
-          
+
           <!-- SLA Indicator -->
           <div class="sla-indicator" id="sla-indicator">
             <div class="sla-header">
@@ -211,32 +216,33 @@
               </div>
             </div>
           </div>
-          
+
           <!-- Issue Description -->
           <div class="detail-description">
             <h4>Description</h4>
             <p id="selected-description">Issue description will appear here...</p>
           </div>
-          
+
           <!-- After Resolution Section (shown only for resolved) -->
           <div class="resolution-section" id="resolution-section" hidden>
             <h4>Resolution Details</h4>
             <div class="resolution-content">
               <div class="resolution-image-placeholder">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                  <circle cx="8.5" cy="8.5" r="1.5"/>
-                  <path d="M21 15l-5-5L5 21"/>
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 21" />
                 </svg>
                 <span>After-Resolution Photo</span>
                 <span class="placeholder-note">Photo uploaded by authority</span>
               </div>
               <div class="resolution-notes">
                 <span class="resolution-label">Resolution Note:</span>
-                <p id="resolution-note">The issue has been addressed. Pothole filled with asphalt and road surface leveled.</p>
+                <p id="resolution-note">The issue has been addressed. Pothole filled with asphalt and road surface
+                  leveled.</p>
               </div>
             </div>
-            
+
             <!-- Satisfaction Rating -->
             <div class="satisfaction-rating">
               <h4>Rate Your Experience</h4>
@@ -244,39 +250,47 @@
               <div class="star-rating" id="star-rating">
                 <button class="star-btn" data-rating="1" aria-label="1 star" data-testid="button-star-1">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    <path
+                      d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>
                 </button>
                 <button class="star-btn" data-rating="2" aria-label="2 stars" data-testid="button-star-2">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    <path
+                      d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>
                 </button>
                 <button class="star-btn" data-rating="3" aria-label="3 stars" data-testid="button-star-3">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    <path
+                      d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>
                 </button>
                 <button class="star-btn" data-rating="4" aria-label="4 stars" data-testid="button-star-4">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    <path
+                      d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>
                 </button>
                 <button class="star-btn" data-rating="5" aria-label="5 stars" data-testid="button-star-5">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    <path
+                      d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                   </svg>
                 </button>
               </div>
-              <textarea class="rating-comment" id="rating-comment" placeholder="Share your feedback (optional)"></textarea>
-              <button class="btn btn-primary" id="submit-rating" data-testid="button-submit-rating">Submit Rating</button>
+              <textarea class="rating-comment" id="rating-comment"
+                placeholder="Share your feedback (optional)"></textarea>
+              <button class="btn btn-primary" id="submit-rating" data-testid="button-submit-rating">Submit
+                Rating</button>
             </div>
           </div>
-          
+
           <!-- Action Buttons -->
           <div class="detail-actions">
             <a href="map.html" class="btn btn-secondary btn-sm">View on Map</a>
-            <button class="btn btn-primary btn-sm" id="btn-subscribe" data-testid="button-subscribe">Get Updates</button>
+            <button class="btn btn-primary btn-sm" id="btn-subscribe" data-testid="button-subscribe">Get
+              Updates</button>
           </div>
         </div>
       </section>
@@ -290,7 +304,8 @@
       <div class="footer-content">
         <div class="footer-section">
           <h4>About Civic-Resolve</h4>
-          <p>Civic-Resolve is a community-driven platform designed to bridge the gap between citizens and local government.</p>
+          <p>Civic-Resolve is a community-driven platform designed to bridge the gap between citizens and local
+            government.</p>
         </div>
         <div class="footer-section">
           <h4>Quick Links</h4>
@@ -317,7 +332,7 @@
           </ul>
         </div>
       </div>
-      
+
       <div class="footer-legal">
         <p class="footer-copyright">&copy; 2024 Civic-Resolve. All rights reserved.</p>
       </div>
@@ -331,4 +346,5 @@
   <script src="js/dashboard.js"></script>
   <script src="js/animations.js"></script>
 </body>
+
 </html>

@@ -12,6 +12,11 @@
   let markers = [];
   let realtimeSubscription = null;
 
+  // Promise that resolves when the first marker load is complete
+  // (used by focusIssueFromQuery to wait before trying to highlight a marker)
+  let markersReadyResolve = null;
+  let markersReadyPromise = new Promise(resolve => { markersReadyResolve = resolve; });
+
   // Map configuration
   const mapConfig = {
     container: 'map',
@@ -237,6 +242,12 @@
     } catch (error) {
       console.error('Error loading issues from database:', error);
       updateIssueCount(0);
+    } finally {
+      // Signal that markers are ready (first load or any reload)
+      if (markersReadyResolve) {
+        markersReadyResolve();
+        markersReadyResolve = null; // only resolve once
+      }
     }
   }
 
@@ -301,7 +312,8 @@
   }
 
   /**
-   * If URL has ?issue=ID, center map on that issue
+   * If URL has ?issue=ID, center map on that issue and open its detail card.
+   * Works on both localhost and Vercel (waits for Supabase client + markers to be ready).
    */
   async function focusIssueFromQuery() {
     if (!map) return;
@@ -310,10 +322,21 @@
     const issueId = params.get('issue');
     if (!issueId) return;
 
-    try {
-      const client = window.supabaseClient;
-      if (!client) return;
+    // Wait for supabaseClient to be ready (handles Vercel cold-start delay)
+    let client = window.supabaseClient;
+    if (!client) {
+      await new Promise(resolve => {
+        window.addEventListener('supabaseReady', resolve, { once: true });
+        setTimeout(resolve, 4000); // fallback timeout
+      });
+      client = window.supabaseClient;
+    }
+    if (!client) {
+      console.warn('focusIssueFromQuery: Supabase client not available');
+      return;
+    }
 
+    try {
       const { data: issue, error } = await client
         .from('issues')
         .select('*')
@@ -325,26 +348,52 @@
       const loc = typeof issue.location === 'string' ? JSON.parse(issue.location) : issue.location;
       if (!loc.lat || !loc.lng) return;
 
+      // Pan map to issue location immediately
       map.setView([loc.lat, loc.lng], mapConfig.maxZoom - 1);
 
-      setTimeout(() => {
-        let status = issue.status;
-        if (status === 'submitted') status = 'open';
-        if (status === 'in-progress') status = 'progress';
+      let status = issue.status;
+      if (status === 'submitted') status = 'open';
+      if (status === 'in-progress') status = 'progress';
 
-        showIssueDetail({
-          id: issue.id,
-          title: issue.title,
-          description: issue.description,
-          category: issue.category,
-          status: status,
-          priority: issue.priority,
-          location: { address: loc.address || 'Location not specified', lat: loc.lat, lng: loc.lng },
-          reportedDate: issue.reported_date || issue.created_at,
-          subscribers: issue.subscribers || 0,
-          timeline: [{ date: issue.reported_date || issue.created_at, status: 'Submitted', note: 'Issue reported by citizen' }]
+      const issueData = {
+        id: issue.id,
+        title: issue.title,
+        description: issue.description,
+        category: issue.category,
+        status: status,
+        priority: issue.priority,
+        location: { address: loc.address || 'Location not specified', lat: loc.lat, lng: loc.lng },
+        reportedDate: issue.reported_date || issue.created_at,
+        subscribers: issue.subscribers || 0,
+        timeline: [{ date: issue.reported_date || issue.created_at, status: 'Submitted', note: 'Issue reported by citizen' }]
+      };
+
+      // Wait for markers to finish loading, then try to uncluster & click the matching marker
+      // Use a timeout race so we always show the detail card even if markers take too long
+      await Promise.race([
+        markersReadyPromise,
+        new Promise(resolve => setTimeout(resolve, 3000))
+      ]);
+
+      // Try to find the matching marker in the cluster group and zoom to it
+      const matchingMarker = markers.find(m => m.issueData && String(m.issueData.id) === String(issueId));
+      if (matchingMarker && markerClusterGroup) {
+        // zoomToShowLayer unclusters the marker and calls the callback once it's visible
+        markerClusterGroup.zoomToShowLayer(matchingMarker, () => {
+          // Animate the marker pin
+          const el = matchingMarker.getElement();
+          if (el && typeof gsap !== 'undefined') {
+            gsap.fromTo(el.querySelector('.marker-pin'),
+              { scale: 2, y: -15 },
+              { scale: 1, y: 0, duration: 0.5, ease: 'bounce.out' }
+            );
+          }
+          showIssueDetail(issueData);
         });
-      }, 500);
+      } else {
+        // Marker not found in current loaded set — show detail card directly
+        showIssueDetail(issueData);
+      }
     } catch (error) {
       console.error('Error fetching issue for focus:', error);
     }

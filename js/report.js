@@ -470,8 +470,30 @@
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
-      // Check if user is authenticated
-      const session = window.CivicAuth?.getSession?.();
+      // Check if user is authenticated — first try localStorage session,
+      // then fall back to the live Supabase session (fixes "failed to submit"
+      // in normal browser tabs where localStorage may be stale/missing).
+      let session = window.CivicAuth?.getSession?.();
+
+      if (!session && window.supabaseClient) {
+        try {
+          const { data: { session: supaSession } } = await window.supabaseClient.auth.getSession();
+          if (supaSession && supaSession.user) {
+            // Re-sync localStorage so future calls work
+            session = {
+              id: supaSession.user.id,
+              userId: supaSession.user.id,
+              email: supaSession.user.email,
+              name: supaSession.user.user_metadata?.name || supaSession.user.email.split('@')[0],
+              role: supaSession.user.user_metadata?.role || 'citizen',
+            };
+            try { localStorage.setItem('civic_resolve_session', JSON.stringify(session)); } catch (_) { }
+          }
+        } catch (err) {
+          console.warn('Could not fetch live Supabase session:', err);
+        }
+      }
+
       if (!session) {
         // Store form data temporarily
         const formData = new FormData(form);
