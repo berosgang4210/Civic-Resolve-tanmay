@@ -315,63 +315,70 @@
               <p id="modal-description-text">Issue description here...</p>
             </div>
 
-            <div class="modal-sla" style="display:none">
-              <!-- SLA removed for now as it needs backend logic -->
+            <!-- Submitted Photos -->
+            <div id="modal-images-section" style="display:none; margin-top:14px;">
+              <h4
+                style="margin-bottom:10px; font-size:0.9rem; color:#6b7280; text-transform:uppercase; letter-spacing:.05em;">
+                Submitted Photos</h4>
+              <div id="modal-images-grid" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="modal-actions-admin">
-              <button class="btn btn-action btn-acknowledge" id="btn-acknowledge" data-testid="button-acknowledge">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 12l2 2 4-4" />
-                </svg>
-                Acknowledge
-              </button>
-              <button class="btn btn-action btn-assign" id="btn-assign-worker" data-testid="button-assign-worker">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-                </svg>
-                Assign Worker
-              </button>
-              <button class="btn btn-action btn-resolve" id="btn-resolve" data-testid="button-resolve">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
-                  <path d="M22 4L12 14.01l-3-3" />
-                </svg>
-                Mark Resolved
-              </button>
-            </div>
+            <!-- SLA removed for now as it needs backend logic -->
+          </div>
 
-            <!-- Assign Worker Form (hidden by default) -->
-            <div class="assign-form" id="assign-worker-form" hidden>
-              <h4>Assign to Worker</h4>
-              <div class="assign-form-row">
-                <select id="assign-worker" class="filter-select-admin">
-                  <option value="">Select Worker...</option>
-                  <!-- Workers will be loaded dynamically -->
-                </select>
-                <button class="btn btn-primary btn-sm" id="confirm-assign-worker"
-                  data-testid="button-confirm-assign-worker">Assign</button>
-                <button class="btn btn-secondary btn-sm" id="cancel-assign-worker">Cancel</button>
-              </div>
-            </div>
+          <!-- Action Buttons -->
+          <div class="modal-actions-admin">
+            <button class="btn btn-action btn-acknowledge" id="btn-acknowledge" data-testid="button-acknowledge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+              Acknowledge
+            </button>
+            <button class="btn btn-action btn-assign" id="btn-assign-worker" data-testid="button-assign-worker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+              </svg>
+              Assign Worker
+            </button>
+            <button class="btn btn-action btn-resolve" id="btn-resolve" data-testid="button-resolve">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                <path d="M22 4L12 14.01l-3-3" />
+              </svg>
+              Mark Resolved
+            </button>
+          </div>
 
-            <!-- Resolution Form (hidden by default) -->
-            <div class="resolution-form" id="resolution-form" hidden>
-              <h4>Resolution Details</h4>
-              <textarea id="resolution-notes" class="resolution-textarea"
-                placeholder="Describe the resolution actions taken..."></textarea>
-              <div class="resolution-form-row">
-                <button class="btn btn-primary btn-sm" id="confirm-resolve" data-testid="button-confirm-resolve">Confirm
-                  Resolution</button>
-                <button class="btn btn-secondary btn-sm" id="cancel-resolve">Cancel</button>
-              </div>
+          <!-- Assign Worker Form (hidden by default) -->
+          <div class="assign-form" id="assign-worker-form" hidden>
+            <h4>Assign to Worker</h4>
+            <div class="assign-form-row">
+              <select id="assign-worker" class="filter-select-admin">
+                <option value="">Select Worker...</option>
+                <!-- Workers will be loaded dynamically -->
+              </select>
+              <button class="btn btn-primary btn-sm" id="confirm-assign-worker"
+                data-testid="button-confirm-assign-worker">Assign</button>
+              <button class="btn btn-secondary btn-sm" id="cancel-assign-worker">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Resolution Form (hidden by default) -->
+          <div class="resolution-form" id="resolution-form" hidden>
+            <h4>Resolution Details</h4>
+            <textarea id="resolution-notes" class="resolution-textarea"
+              placeholder="Describe the resolution actions taken..."></textarea>
+            <div class="resolution-form-row">
+              <button class="btn btn-primary btn-sm" id="confirm-resolve" data-testid="button-confirm-resolve">Confirm
+                Resolution</button>
+              <button class="btn btn-secondary btn-sm" id="cancel-resolve">Cancel</button>
             </div>
           </div>
         </div>
       </div>
+    </div>
 
     </div>
   </main>

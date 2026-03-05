@@ -688,6 +688,9 @@
     document.getElementById('modal-date').textContent = formatDate(issue.createdAt || issue.reportedDate);
     document.getElementById('modal-description-text').textContent = issue.description;
 
+    // Render submitted photos
+    renderModalImages(issue);
+
     updateModalStatus();
 
     // Reset forms
@@ -855,6 +858,51 @@
     }
     // Fallback to zone label
     return formatArea(issue.area);
+  }
+
+  /**
+   * Render submitted photos in the modal image gallery.
+   * Thumbnails open full-size in a new tab when clicked.
+   */
+  function renderModalImages(issue) {
+    const section = document.getElementById('modal-images-section');
+    const grid = document.getElementById('modal-images-grid');
+    if (!section || !grid) return;
+
+    grid.innerHTML = '';
+
+    const images = Array.isArray(issue.images) ? issue.images.filter(Boolean) : [];
+
+    if (images.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+
+    section.style.display = 'block';
+
+    images.forEach((url, i) => {
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:relative; width:90px; height:90px; border-radius:8px; overflow:hidden; border:2px solid #e5e7eb; cursor:pointer; flex-shrink:0; transition:transform .2s, border-color .2s;';
+      wrapper.title = 'Click to view full size';
+
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = `Issue photo ${i + 1}`;
+      img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
+      img.onerror = () => { wrapper.style.display = 'none'; };
+
+      const overlay = document.createElement('div');
+      overlay.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
+      overlay.style.cssText = 'position:absolute; inset:0; background:rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .2s;';
+
+      wrapper.addEventListener('mouseenter', () => { overlay.style.opacity = '1'; wrapper.style.transform = 'scale(1.05)'; wrapper.style.borderColor = '#1a56db'; });
+      wrapper.addEventListener('mouseleave', () => { overlay.style.opacity = '0'; wrapper.style.transform = ''; wrapper.style.borderColor = '#e5e7eb'; });
+      wrapper.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
+
+      wrapper.appendChild(img);
+      wrapper.appendChild(overlay);
+      grid.appendChild(wrapper);
+    });
   }
 
   function formatStatus(status) {
