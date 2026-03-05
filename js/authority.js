@@ -624,7 +624,7 @@
       }
 
       // 1. Create work assignment
-      const { data: assignment, error: assignError } = await window.supabaseClient
+      const { data: assignmentData, error: assignError } = await window.supabaseClient
         .from('work_assignments')
         .insert({
           issue_id: issueId,
@@ -633,13 +633,12 @@
           status: 'assigned',
           assigned_at: new Date().toISOString()
         })
-        .select()
-        .single();
+        .select();
 
       if (assignError) throw assignError;
 
       // 2. Update issue status to assigned
-      const { data: updatedIssue, error: updateError } = await window.supabaseClient
+      const { data: updatedIssueData, error: updateError } = await window.supabaseClient
         .from('issues')
         .update({
           status: 'assigned',
@@ -647,10 +646,15 @@
           updated_at: new Date().toISOString()
         })
         .eq('id', issueId)
-        .select()
-        .single();
+        .select();
 
       if (updateError) throw updateError;
+
+      const updatedIssue = updatedIssueData && updatedIssueData.length > 0 ? updatedIssueData[0] : {
+        ...selectedIssue,
+        status: 'assigned',
+        assigned_worker_id: workerId
+      };
 
       // 3. Add audit log
       const worker = workers.find(w => w.id === workerId);
@@ -677,7 +681,8 @@
 
     } catch (error) {
       console.error('Worker assignment failed:', error);
-      showNotification('Failed to assign worker', 'error');
+      const errDetail = error.message || error.details || JSON.stringify(error);
+      showNotification(`Failed to assign worker: ${errDetail}`, 'error');
     }
   }
 
