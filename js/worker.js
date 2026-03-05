@@ -778,11 +778,21 @@
         setTimeout(() => toast.remove(), 3000);
     }
 
-    // Initialize when DOM ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+    // Initialize when Supabase is ready
+    function startApp() {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    }
+
+    if (window.supabaseClient) {
+        startApp();
     } else {
-        init();
+        window.addEventListener('supabaseReady', startApp, { once: true });
+        // Fallback just in case event was missed
+        setTimeout(startApp, 1500);
     }
 
     // Cleanup on page unload
