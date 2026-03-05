@@ -337,6 +337,8 @@
     // File input change
     fileInput.addEventListener('change', function () {
       if (this.files && this.files.length > 0) {
+        // Store reference to selected files for upload on submit
+        this._selectedFiles = Array.from(this.files).filter(f => f.type.startsWith('image/'));
         handleSelectedFiles(this.files);
         // Allow selecting the same file again
         this.value = '';
@@ -553,9 +555,19 @@
       const urgency = urgencyOption ? urgencyOption.dataset.urgency || 'medium' : 'medium';
       const category = categoryCard ? categoryCard.dataset.category || 'roads' : 'roads';
 
+      // Collect selected images from preview area
+      const previewItems = document.querySelectorAll('#upload-preview .preview-item');
+      const fileInput = document.getElementById('photo-upload');
+
       // Save to Supabase database
       try {
-        const issue = await saveIssueToDatabase(title, description, address, lat, lng, category, urgency, session);
+        // Upload images first (if any), then save issue with URLs
+        let imageUrls = [];
+        if (fileInput && fileInput._selectedFiles && fileInput._selectedFiles.length > 0) {
+          imageUrls = await uploadImagesToSupabase(fileInput._selectedFiles, session.userId);
+        }
+
+        const issue = await saveIssueToDatabase(title, description, address, lat, lng, category, urgency, session, imageUrls);
         // Display tracking number (use issue ID)
         document.getElementById('tracking-number').textContent = issue.id || 'N/A';
         showSuccessModal();
@@ -628,9 +640,53 @@
   }
 
   /**
+   * Upload selected images to Supabase 'issue' storage bucket.
+   * Files stored under: issue/<userId>/<timestamp>-<filename>
+   * Returns array of public URLs.
+   */
+  async function uploadImagesToSupabase(files, userId) {
+    const client = window.supabaseClient;
+    if (!client || !files || !files.length) return [];
+
+    const urls = [];
+    const BUCKET = 'issue';
+
+    for (const file of files) {
+      try {
+        const ts = Date.now();
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${userId}/${ts}-${safeName}`;
+
+        const { error } = await client.storage
+          .from(BUCKET)
+          .upload(path, file, {
+            contentType: file.type,
+            upsert: false
+          });
+
+        if (error) {
+          console.warn('Image upload failed for', file.name, error.message);
+          continue;
+        }
+
+        // Get public URL
+        const { data } = client.storage.from(BUCKET).getPublicUrl(path);
+        if (data?.publicUrl) urls.push(data.publicUrl);
+      } catch (e) {
+        console.warn('Upload error:', e);
+      }
+    }
+
+    if (urls.length > 0) {
+      showNotification(`${urls.length} image(s) uploaded successfully`, 'success');
+    }
+    return urls;
+  }
+
+  /**
    * Save issue to Supabase database
    */
-  async function saveIssueToDatabase(title, description, address, lat, lng, category, priority, session) {
+  async function saveIssueToDatabase(title, description, address, lat, lng, category, priority, session, imageUrls = []) {
     if (!session || !session.userId) {
       throw new Error('User not authenticated');
     }
@@ -648,12 +704,13 @@
       category: category || 'roads',
       status: 'submitted',
       priority: priority === 'critical' ? 'critical' : priority,
-      area: area, // Add area field!
+      area: area,
       location: {
         address: address,
         lat: lat,
         lng: lng
       },
+      images: imageUrls,
       reported_by: session.userId,
       reported_date: new Date().toISOString(),
       created_at: new Date().toISOString(),

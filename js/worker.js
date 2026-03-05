@@ -255,7 +255,7 @@
         <td>
           <span class="category-tag">${formatCategory(issue.category)}</span>
         </td>
-        <td>${formatArea(issue.area)}</td>
+        <td>${getLocationDisplay(issue)}</td>
         <td>
           <span class="priority-badge ${priorityClass}">${formatPriority(issue.priority)}</span>
         </td>
@@ -485,7 +485,7 @@
         document.getElementById('modal-issue-id').textContent = issue.id;
         document.getElementById('modal-issue-title').textContent = issue.title;
         document.getElementById('modal-category').textContent = formatCategory(issue.category);
-        document.getElementById('modal-area').textContent = formatArea(issue.area || '');
+        document.getElementById('modal-area').textContent = getLocationDisplay(issue);
         document.getElementById('modal-priority').textContent = formatPriority(issue.priority);
         document.getElementById('modal-assigned-date').textContent = formatDate(assignment.assigned_at);
         document.getElementById('modal-description-text').textContent = issue.description;
@@ -646,6 +646,16 @@
             signage: 'Signage'
         };
         return labels[category] || category;
+    }
+
+    function getLocationDisplay(issue) {
+        if (!issue) return 'Unknown';
+        const loc = issue.location;
+        if (loc) {
+            const parsed = typeof loc === 'string' ? JSON.parse(loc) : loc;
+            if (parsed && parsed.address) return parsed.address;
+        }
+        return formatArea(issue.area);
     }
 
     function formatArea(area) {

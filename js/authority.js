@@ -346,7 +346,7 @@
         <td>
           <span class="category-tag">${formatCategory(complaint.category)}</span>
         </td>
-        <td>${formatArea(complaint.area)}</td>
+        <td>${getLocationDisplay(complaint)}</td>
         <td>
           <span class="status-badge-admin ${statusClass}">${formatStatus(complaint.status)}</span>
         </td>
@@ -683,7 +683,7 @@
     document.getElementById('modal-issue-id').textContent = issue.id;
     document.getElementById('modal-issue-title').textContent = issue.title;
     document.getElementById('modal-category').textContent = formatCategory(issue.category);
-    document.getElementById('modal-area').textContent = formatArea(issue.area || '');
+    document.getElementById('modal-area').textContent = getLocationDisplay(issue);
     document.getElementById('modal-priority').textContent = formatPriority(issue.priority);
     document.getElementById('modal-date').textContent = formatDate(issue.createdAt || issue.reportedDate);
     document.getElementById('modal-description-text').textContent = issue.description;
@@ -839,6 +839,22 @@
       central: 'Central'
     };
     return labels[area] || area;
+  }
+
+  /**
+   * Returns the real address the user selected on the map.
+   * Falls back to the zone label if location data is absent.
+   */
+  function getLocationDisplay(issue) {
+    if (!issue) return 'Unknown';
+    // Prefer the exact address captured from the map (reverse geocoded)
+    const loc = issue.location;
+    if (loc) {
+      const parsed = typeof loc === 'string' ? JSON.parse(loc) : loc;
+      if (parsed && parsed.address) return parsed.address;
+    }
+    // Fallback to zone label
+    return formatArea(issue.area);
   }
 
   function formatStatus(status) {
