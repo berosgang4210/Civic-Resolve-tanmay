@@ -277,6 +277,14 @@
 
             // Reload markers when a new issue is added or updated
             if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+              // If an issue status changed to resolved/completed, notify users
+              if (payload.eventType === 'UPDATE' && payload.new) {
+                const newStatus = payload.new.status;
+                const oldStatus = payload.old?.status;
+                if ((newStatus === 'resolved' || newStatus === 'completed') && newStatus !== oldStatus) {
+                  showRealtimeToast(`✅ Issue resolved: "${payload.new.title || 'A civic issue'}" has been resolved in your area!`);
+                }
+              }
               // Get current filters
               const category = document.getElementById('filter-category')?.value || 'all';
               const status = document.getElementById('filter-status')?.value || 'all';
@@ -309,6 +317,37 @@
       window.supabaseClient?.removeChannel(realtimeSubscription);
       realtimeSubscription = null;
     }
+  }
+
+  /**
+   * Show a friendly toast on the map page for realtime updates
+   */
+  function showRealtimeToast(message) {
+    const existing = document.getElementById('map-realtime-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'map-realtime-toast';
+    toast.style.cssText = `
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #065f46;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 9999;
+      max-width: 420px;
+      text-align: center;
+      animation: slideUpFadeIn 0.4s ease;
+    `;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 6000);
   }
 
   /**

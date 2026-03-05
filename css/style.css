@@ -3918,6 +3918,12 @@ a:focus {
   color: #9d174d;
 }
 
+.status-completed-admin {
+  background-color: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+
 .status-resolved-admin {
   background-color: #d1fae5;
   color: #065f46;

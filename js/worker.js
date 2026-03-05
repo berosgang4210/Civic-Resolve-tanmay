@@ -421,14 +421,14 @@
                 updates.completion_notes = notes || null;
             }
 
-            const { data: updatedAssignment, error } = await window.supabaseClient
+            const { data: updatedAssignmentData, error } = await window.supabaseClient
                 .from('work_assignments')
                 .update(updates)
                 .eq('id', assignmentId)
-                .select()
-                .single();
+                .select();
 
             if (error) throw error;
+            const updatedAssignment = updatedAssignmentData && updatedAssignmentData.length > 0 ? updatedAssignmentData[0] : { ...selectedIssue, ...updates };
 
             // IMPORTANT: Update the issues table status so admin can see it
             const issueUpdates = {

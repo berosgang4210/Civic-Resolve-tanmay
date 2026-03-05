@@ -775,15 +775,39 @@
 
     // Update button states
     const btnAck = document.getElementById('btn-acknowledge');
-    const btnAssign = document.getElementById('btn-assign');
+    const btnAssign = document.getElementById('btn-assign-worker');
     const btnResolve = document.getElementById('btn-resolve');
 
     // Disable acknowledge if already acknowledged or beyond
     if (btnAck) {
-      btnAck.disabled = ['acknowledged', 'assigned', 'in-progress', 'progress', 'resolved'].includes(selectedIssue.status);
+      btnAck.disabled = ['acknowledged', 'assigned', 'in-progress', 'progress', 'completed', 'resolved'].includes(selectedIssue.status);
     }
 
-    // Status specific disabled states
+    // When worker has completed - disable assign, but ENABLE Mark Resolved so admin can publish
+    if (btnAssign) {
+      btnAssign.disabled = ['resolved', 'completed'].includes(selectedIssue.status);
+    }
+
+    if (btnResolve) {
+      // Enable resolve for 'completed' (worker done) and for any non-resolved status too
+      btnResolve.disabled = selectedIssue.status === 'resolved';
+    }
+
+    // Show worker-completion banner if issue is completed pending admin approval
+    let banner = document.getElementById('worker-completion-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'worker-completion-banner';
+      banner.style.cssText = 'background:#d1fae5; border:1px solid #6ee7b7; border-radius:8px; padding:12px 16px; margin-bottom:12px; font-size:0.875rem; color:#065f46; display:flex; align-items:center; gap:8px;';
+      banner.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+        <span>Worker has completed this task. Click <strong>Mark Resolved</strong> to publish the resolution to citizens.</span>`;
+      // Insert before modal-actions-admin
+      const actionsDiv = document.querySelector('.modal-actions-admin');
+      if (actionsDiv) actionsDiv.before(banner);
+    }
+    banner.style.display = selectedIssue.status === 'completed' ? 'flex' : 'none';
+
+    // Disable all if resolved
     if (selectedIssue.status === 'resolved') {
       [btnAck, btnAssign, btnResolve].forEach(btn => btn && (btn.disabled = true));
     }
@@ -820,8 +844,8 @@
       assigned: 'status-assigned',
       progress: 'status-in-progress',
       'in-progress': 'status-in-progress',
-      completed: 'status-completed',
-      resolved: 'status-resolved',
+      completed: 'status-completed-admin',
+      resolved: 'status-resolved-admin',
       rejected: 'status-rejected'
     };
     return classes[status] || 'status-pending-admin';
@@ -933,7 +957,7 @@
       assigned: 'Assigned',
       'in-progress': 'In Progress',
       progress: 'In Progress',
-      completed: 'Completed',
+      completed: 'Work Completed',
       resolved: 'Resolved'
     };
     return labels[status] || status;
