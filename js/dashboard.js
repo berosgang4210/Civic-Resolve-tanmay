@@ -253,10 +253,45 @@
           sla: { total: slaTotal, elapsed: slaElapsed },
           lifecycle: lifecycle,
           description: issue.description,
-          resolution: null,
+          // worker_completion_notes is from the worker; admin resolution note is fetched separately
+          resolution: issue.worker_completion_notes || null,
           rating: null
         };
       });
+
+      // For resolved issues, also fetch the admin's resolution note from audit_log
+      const resolvedIssueIds = dashboardData.userComplaints
+        .filter(c => c.status === 'resolved')
+        .map(c => c.id);
+
+      if (resolvedIssueIds.length > 0) {
+        const { data: auditLogs } = await client
+          .from('audit_log')
+          .select('issue_id, details, created_at')
+          .in('issue_id', resolvedIssueIds)
+          .eq('action', 'Resolved')
+          .order('created_at', { ascending: false });
+
+        if (auditLogs && auditLogs.length > 0) {
+          // Map latest resolution note per issue
+          const noteMap = {};
+          auditLogs.forEach(log => {
+            if (!noteMap[log.issue_id]) {
+              // Strip the leading "Resolved: " prefix if present
+              noteMap[log.issue_id] = log.details
+                ? log.details.replace(/^Resolved:\s*/i, '')
+                : null;
+            }
+          });
+
+          // Apply to matched complaints
+          dashboardData.userComplaints.forEach(complaint => {
+            if (noteMap[complaint.id]) {
+              complaint.resolution = noteMap[complaint.id];
+            }
+          });
+        }
+      }
 
       // Sort by reported date (newest first)
       dashboardData.userComplaints.sort((a, b) => {
@@ -489,8 +524,10 @@
     const resolutionSection = document.getElementById('resolution-section');
     if (complaint.status === 'resolved') {
       resolutionSection.hidden = false;
-      if (complaint.resolution) {
-        document.getElementById('resolution-note').textContent = complaint.resolution;
+      const noteEl = document.getElementById('resolution-note');
+      if (noteEl) {
+        noteEl.textContent = complaint.resolution ||
+          'This issue has been resolved by the civic authority. Thank you for reporting it!';
       }
       // Update star rating display
       updateStarDisplay(complaint.rating || 0);
