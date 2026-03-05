@@ -74,6 +74,16 @@
         initModal();
         setupRealtimeSubscription();
 
+        // Wire Sign Out button in the panel header
+        document.querySelector('[data-testid="button-logout"]')?.addEventListener('click', () => {
+            if (window.CivicAuth?.logout) {
+                window.CivicAuth.logout();
+            } else {
+                localStorage.removeItem('civic_resolve_session');
+                window.location.replace('login.html');
+            }
+        });
+
         // Poll for updates every 30 seconds as backup
         setInterval(fetchAssignments, 30000);
     }

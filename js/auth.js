@@ -674,6 +674,11 @@ const CivicAuth = (function () {
 
     // If on protected page and not logged in, redirect to login immediately
     if (!publicPages.includes(currentPage) && !session) {
+      // Skip redirect if we are in the middle of logging out
+      if (sessionStorage.getItem('civic_logging_out') === '1') {
+        sessionStorage.removeItem('civic_logging_out');
+        return;
+      }
       document.body.style.visibility = 'hidden';
       // Store intended destination only if allowlisted (OAuth-safe, no open redirect)
       if (isAllowedRedirect(currentPage)) {
@@ -892,17 +897,25 @@ const CivicAuth = (function () {
    * Logout user
    */
   async function logout() {
-    if (supabaseClient) {
+    // Set flag FIRST so initAuthGuard won't re-redirect during page transition
+    sessionStorage.setItem('civic_logging_out', '1');
+
+    // Clear localStorage session immediately
+    localStorage.removeItem('civic_resolve_session');
+    localStorage.removeItem('worker_session');
+    sessionStorage.removeItem('civic_redirect');
+
+    // Sign out from Supabase (try both module-level and window client)
+    const client = supabaseClient || window.supabaseClient;
+    if (client) {
       try {
-        await supabaseClient.auth.signOut();
+        await client.auth.signOut();
       } catch (error) {
         console.error('Logout error:', error);
       }
     }
 
-    localStorage.removeItem('civic_resolve_session');
-
-    // Redirect immediately to login
+    // Redirect to login
     window.location.replace('login.html');
   }
 
