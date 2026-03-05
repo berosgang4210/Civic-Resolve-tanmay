@@ -134,6 +134,11 @@ body {
   overflow-x: hidden;
 }
 
+/* Ensure hidden attribute works universally against stronger class specificities */
+[hidden] {
+  display: none !important;
+}
+
 /* =============================================
    Typography
    ============================================= */
